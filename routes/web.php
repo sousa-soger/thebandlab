@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Admin\GoogleWorkspaceAuthController;
 use App\Http\Controllers\EditorialShopController;
-use App\Http\Controllers\SiteController;
+use App\Models\EditorialItem;
 use App\Models\Redirect;
 use Illuminate\Support\Facades\Route;
 
@@ -15,14 +15,15 @@ Route::middleware([\App\Http\Middleware\EnsureAdminEnabled::class, 'guest'])->gr
 
 Route::view('/', 'site.home')->name('home');
 Route::view('/home', 'site.home');
-Route::permanentRedirect('/v2', '/');
-Route::permanentRedirect('/join-our-band', '/join-us');
-Route::get('/v2/performances/{slug}', function (string $slug) {
-    abort_unless(isset(config('v2events')[$slug]), 404);
+Route::view('/our-partners', 'site.detail', ['title' => 'Our partners'])->name('our-partners');
+Route::view('/in-kind-donation', 'site.detail', ['title' => 'In-kind donation', 'instrumentOffer' => true])
+    ->name('in-kind-donation');
 
-    return redirect()->route('performance', ['slug' => $slug], 301);
-});
-Route::permanentRedirect('/v2/{slug}', '/{slug}');
+Route::view('/{retired}', 'errors.404', status: 404)->whereIn('retired', [
+    'our-story', 'our-objectives', 'our-milestones', 'our-services', 'join-us', 'faqs',
+    'newsletter', 'media', 'donate', 'donation-form', 'events', 'join-our-band',
+]);
+Route::view('/v2/{legacy?}', 'errors.404', status: 404)->where('legacy', '.*');
 
 foreach ([
     'book-us' => 'Book Us',
@@ -47,25 +48,23 @@ Route::post('/shop/checkout', [EditorialShopController::class, 'placeOrder'])->n
 Route::get('/shop/order-confirmed', [EditorialShopController::class, 'confirmed'])->name('shop.confirmed');
 
 Route::get('/sibocfest', function () {
-    $item = \App\Models\EditorialItem::where('slug', 'sibocfest-2026')->firstOrFail();
+    $item = EditorialItem::where('published', true)->where('slug', 'sibocfest-2026')->firstOrFail();
 
     return view('site.editorial.layout', ['item' => $item, 'screen' => 'item', 'title' => $item->title]);
 })->name('editorial.sibocfest');
 
 Route::get('/performances/{slug}', function (string $slug) {
-    $item = \App\Models\EditorialItem::where('slug', $slug)->first();
-    if ($item) {
-        return view('site.editorial.layout', ['item' => $item, 'screen' => 'item', 'title' => $item->title]);
+    abort_if(in_array($slug, EditorialItem::RESERVED_PERFORMANCE_SLUGS, true), 404);
+    $item = EditorialItem::where('published', true)->where('slug', $slug)->first();
+    if (!$item) {
+        $id = \Illuminate\Support\Facades\DB::table('content_aliases')->where(['kind' => 'performance', 'slug' => $slug])->value('record_id');
+        $item = EditorialItem::where('published', true)->findOrFail($id);
+        return redirect()->to($item->publicUrl(), 301);
     }
 
-    $entry = config('v2events')[$slug] ?? abort(404);
-    return view('site.detail', compact('slug', 'entry') + ['performance' => true]);
+    return view('site.editorial.layout', ['item' => $item, 'screen' => 'item', 'title' => $item->title]);
 })->name('performance');
 
-Route::get('/{slug}', function (string $slug) {
-    $entry = config('v2')[$slug];
-    return view('site.detail', compact('slug', 'entry'));
-})->whereIn('slug', array_keys(config('v2')))->name('page');
 Route::fallback(function () {
     $path = '/'.ltrim(request()->path(), '/');
     $redirect = Redirect::query()->where('source_path', $path)->where('is_active', true)->first();

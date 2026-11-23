@@ -13,7 +13,7 @@
     </div>
   </div>
 </div>
-<div class="content-stretch flex flex-col items-start overflow-clip pb-[80px] pt-[96px] px-[80px] relative shrink-0 w-full" data-section="Upcoming">
+<div class="content-stretch flex flex-col items-start overflow-clip pb-[80px] pt-[96px] px-[80px] relative shrink-0 w-full" data-section="Upcoming" id="upcoming">
   <div class="content-stretch flex gap-[56px] items-start overflow-clip relative shrink-0 w-full" data-section="Frame">
     <div class="[word-break:break-word] content-stretch flex flex-col gap-[14px] items-start not-italic overflow-clip relative shrink-0 uppercase w-[300px]" data-section="Frame">
       <p class=" font-normal leading-[normal] relative shrink-0 text-[#a98b5d] text-[12px] tracking-[0.12px] whitespace-nowrap">
@@ -38,7 +38,7 @@
             {{ $item->description }}
           </p>
           <div class="content-stretch flex gap-[10px] items-start overflow-clip relative shrink-0" data-section="Frame">
-            <a class="bg-[#ededea] content-stretch cursor-pointer flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="{{ $item->publicUrl() }}"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#0b0b0b]">[ See details ]</span></a>
+            <a class="editorial-button {{ $item->slug === 'enchanted-christmas' ? 'editorial-primary' : '' }}" href="{{ $item->publicUrl() }}">[ {{ $item->slug === 'enchanted-christmas' ? 'Release & tickets' : 'Details' }} ]</a>
             @if($item->slug === 'enchanted-christmas')
             <a class="border border-[#ededea] border-solid content-stretch cursor-pointer flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/shop"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Concert merch ]</span></a>
             @endif
@@ -49,7 +49,7 @@
     </div>
   </div>
 </div>
-<div class="content-stretch flex flex-col gap-[28px] items-start overflow-clip pb-[120px] pt-[40px] px-[80px] relative shrink-0 w-full" data-section="Past concerts">
+<div class="content-stretch flex flex-col gap-[28px] items-start overflow-clip pb-[120px] pt-[40px] px-[80px] relative shrink-0 w-full" data-section="Past concerts" id="past">
   <div class="content-stretch flex items-end justify-between overflow-clip relative shrink-0 w-full" data-section="Frame">
     <div class="[word-break:break-word] content-stretch flex flex-col gap-[12px] items-start not-italic overflow-clip relative shrink-0 uppercase whitespace-nowrap" data-section="Frame">
       <p class=" font-normal leading-[normal] relative shrink-0 text-[#a98b5d] text-[12px] tracking-[0.12px]">
@@ -67,7 +67,7 @@
       <button type="button" class="editorial-filter" data-filter="Exchange" data-filter-kind="concert" aria-pressed="false">Exchange</button>
     </div>
   </div>
-  <div class="content-start cursor-pointer flex flex-wrap gap-[32px_20px] items-start overflow-clip relative shrink-0 w-full" data-section="Frame">
+  <div class="editorial-concert-grid" data-section="Frame">
     @foreach($past as $item)
     <a class="content-stretch flex flex-col gap-[10px] items-start overflow-clip relative shrink-0 w-[413px]" data-section="Concert/{{ $item->title }}" data-category="{{ $item->category }}" href="{{ $item->publicUrl() }}">
       @include('site.editorial.photo', ['classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[200px] items-start justify-end p-[14px] relative shrink-0 w-[413px]", 'image' => $item->image, 'caption' => 'Photo · '.$item->title])

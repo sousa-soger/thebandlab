@@ -1,0 +1,118 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\EditorialItem;
+use App\Models\SiteImage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class EditorialContentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    public function test_admin_can_create_and_edit_builder_content(): void
+    {
+        $this->withoutVite();
+        $admin = \App\Models\User::firstOrFail();
+        $admin->saveAppAuthenticationSecret(\Filament\Auth\MultiFactor\App\AppAuthentication::make()->generateSecret());
+        $this->actingAs($admin);
+        $base = '/admin/site-images';
+        $this->get('/admin/editorial-items')->assertRedirect($base);
+        $this->get($base)->assertOk()->assertSee('Home Gallery');
+        $this->get($base.'/performance/new/edit')->assertOk()->assertSee('Listing card');
+        $payload = [
+            'revision'=>0, 'action'=>'draft', 'title'=>'Festival night','slug'=>'festival-night','template'=>'festival',
+            'listing'=>'upcoming','position'=>1,'gallery_position'=>1,'gallery'=>true,'price'=>'Free',
+            'sections'=>[['type'=>'story','heading'=>'Our ensemble','body'=>'Meet the musicians.']],
+        ];
+        $draft = $this->postJson($base.'/performance/new/save',$payload)->assertOk()->json();
+        $edit = $base.'/performance/'.$draft['id'];
+        $this->get('/performances/festival-night')->assertNotFound();
+        $this->get('/concerts')->assertDontSee('Festival night');
+        $this->get($edit.'/preview')->assertOk()->assertSee('Meet the musicians.');
+        $this->get($edit.'/preview?surface=listing&collection=gallery')->assertSee('Festival night');
+        $payload['revision'] = $draft['revision'];
+        $payload['action'] = 'publish';
+        $this->postJson($edit.'/save',$payload)->assertOk();
+        $this->get('/performances/festival-night')->assertOk()->assertSee('Meet the musicians.');
+        $this->get('/concerts')->assertSee('Festival night');
+        $this->postJson($edit.'/save',$payload)->assertConflict();
+        $payload['revision']++;
+        $payload['slug'] = 'acg-concert';
+        $this->postJson($edit.'/save',$payload)->assertUnprocessable();
+        $payload['slug'] = 'night-music';
+        $this->postJson($edit.'/save',$payload)->assertOk();
+        $this->get('/performances/festival-night')->assertRedirect('/performances/night-music');
+        $this->get('/performances/acg-concert')->assertSee('Borneo’s largest full-orchestra production');
+    }
+
+    public function test_password_only_login_uses_the_configured_password(): void
+    {
+        config(['editorial.password_only' => true, 'editorial.admin_password' => 'example-test-secret',
+            'editorial.admin_email' => 'admin@thebandlab.com']);
+        \Filament\Facades\Filament::setCurrentPanel('admin');
+        $login = \Livewire\Livewire::test(\App\Auth\PasswordLogin::class)
+            ->assertDontSee('Email address')->assertSee('Password')
+            ->fillForm(['password' => 'incorrect'])->call('authenticate')->assertHasErrors(['data.password']);
+        $this->assertGuest();
+        $login->fillForm(['password' => 'example-test-secret'])->call('authenticate')->assertHasNoErrors();
+        $this->assertAuthenticatedAs(\App\Models\User::where('email', 'admin@thebandlab.com')->firstOrFail());
+    }
+
+    public function test_admin_switch_gates_login_and_resources(): void
+    {
+        $this->assertTrue(config('editorial.admin_enabled'), var_export(env('ADMIN_BACKDOOR'), true));
+        $this->get('/admin')->assertRedirect('/admin/login');
+        config(['editorial.admin_enabled' => false]);
+        foreach (['/admin', '/admin/login', '/admin/site-images', '/admin/editorial-items', '/admin/auth/google', '/admin/auth/google/callback'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
+    }
+
+    public function test_an_uploaded_placement_reaches_the_public_page(): void
+    {
+        $this->withoutVite();
+        \Illuminate\Support\Facades\Storage::fake('local');
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $admin = \App\Models\User::firstOrFail();
+        $admin->saveAppAuthenticationSecret(\Filament\Auth\MultiFactor\App\AppAuthentication::make()->generateSecret());
+        $this->actingAs($admin);
+        $slot = SiteImage::where('slot', 'about-ensemble')->firstOrFail();
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('ensemble.png', file_get_contents(public_path('assets/v2/orbit-tile.png')));
+        $base = '/admin/site-images';
+        $path = $this->postJson($base.'/upload', ['photo'=>$file])->assertOk()->json('path');
+        $payload = ['image'=>$path, 'alt'=>'Festival ensemble', 'revision'=>0, 'action'=>'draft'];
+        $this->postJson($base.'/image/'.$slot->id.'/save', $payload)->assertOk();
+        $this->get('/about')->assertDontSee($path);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($path);
+        $this->get($base.'/image/'.$slot->id.'/preview')->assertSee('/admin/site-images/media/'.basename($path));
+        $this->get($base.'/media/'.basename($path))->assertOk();
+        $payload['revision'] = 1;
+        $payload['action'] = 'publish';
+        $this->postJson($base.'/image/'.$slot->id.'/save', $payload)->assertOk();
+        $slot->refresh();
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($slot->image);
+        $this->get('/about')->assertOk()->assertSee($slot->image)->assertSee('Festival ensemble');
+    }
+
+    public function test_content_appears_on_listings_and_detail_page(): void
+    {
+        $this->withoutVite();
+        $item = EditorialItem::create([
+            'title' => 'Evening strings', 'slug' => 'evening-strings', 'listing' => 'upcoming',
+            'gallery' => true, 'price' => 'RM 45', 'image' => 'editorial/items/strings.jpg',
+            'sections' => [['type' => 'facts', 'heading' => 'Programme', 'facts' => [['label' => 'Doors', 'value' => '7 PM']]]],
+        ]);
+        SiteImage::where('slot', 'orbit-1')->firstOrFail()->update(['image' => 'editorial/placements/orbit.jpg']);
+        $this->get('/')->assertOk()->assertSee($item->publicUrl())->assertSee('editorial/placements/orbit.jpg');
+        $this->get('/concerts')->assertOk()->assertSee($item->title)->assertSee($item->image);
+        $this->get($item->publicUrl())->assertOk()->assertSee('Programme')->assertSee('7 PM')->assertSee('RM 45');
+        $item->update(['listing' => 'past', 'category' => 'Community']);
+        $this->get('/concerts')->assertSee('data-category="Community"', false);
+        $this->get('/sibocfest')->assertOk()->assertSee('Bring your ensemble in 2028.');
+        $this->get('/performances/acg-concert')->assertOk()->assertSee('Borneo’s largest full-orchestra production');
+    }
+}

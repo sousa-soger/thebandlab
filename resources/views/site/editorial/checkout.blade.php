@@ -22,7 +22,7 @@
             </fieldset>
         </div>
         <aside class="editorial-summary">
-            <h2>■ Your order</h2>
+            <h2 class="editorial-gold"><span class="square-marker" aria-hidden="true"></span> Your order</h2>
             <dl>
                 @foreach($lines as $item)
                     <div><dt>{{ $item['quantity'] }} × {{ $item['name'] }}</dt><dd>RM{{ number_format($item['lineTotal'] / 100, 2) }}</dd></div>

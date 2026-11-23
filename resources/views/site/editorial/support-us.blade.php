@@ -1,4 +1,4 @@
-<section class="editorial-intro editorial-commerce-grid">
+<section class="editorial-intro editorial-support-intro">
     <div>
         <p class="editorial-small editorial-gold">■ Support us</p>
         <h1>Help more Sarawakians keep playing.</h1>
@@ -22,6 +22,6 @@
 <section class="editorial-block editorial-warm" id="partner">
     <div class="editorial-cards editorial-two">
         <article><p class="editorial-small editorial-gold">■ For companies</p><h3>Partner with us</h3><p>Support a concert, a programme or the instrument fund, and reach our audiences across Sarawak and online.</p><a href="{{ route('editorial.contact') }}#enquiry" class="editorial-small">[ Talk to us ]</a></article>
-        <article><p class="editorial-small editorial-gold">■ Instrument appeal</p><h3>Have an instrument you no longer play?</h3><p>Give it a second life in someone else’s hands. We’ll check it, repair it if needed, and put it to work.</p><a href="{{ route('page', 'in-kind-donation') }}" class="editorial-small">[ Offer an instrument ]</a></article>
+        <article><p class="editorial-small editorial-gold">■ Instrument appeal</p><h3>Have an instrument you no longer play?</h3><p>Give it a second life in someone else’s hands. We’ll check it, repair it if needed, and put it to work.</p><a href="{{ route('in-kind-donation') }}" class="editorial-small">[ Offer an instrument ]</a></article>
     </div>
 </section>

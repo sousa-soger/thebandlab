@@ -79,7 +79,7 @@
             </p>
           </div>
         </div>
-        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/programmes#join"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Join The Band Lab ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="#join" data-join-lab="tbl"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Join The Band Lab ]</span></a>
       </div>
     </div>
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col items-start min-w-px overflow-clip relative" data-section="Lab/The Strings Lab">
@@ -117,7 +117,7 @@
             </p>
           </div>
         </div>
-        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/programmes#join"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Join The Strings Lab ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="#join" data-join-lab="tsl"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Join The Strings Lab ]</span></a>
       </div>
     </div>
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col items-start min-w-px overflow-clip relative" data-section="Lab/The Voice Lab">
@@ -155,7 +155,7 @@
             </p>
           </div>
         </div>
-        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/programmes#join"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Join The Voice Lab ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="#join" data-join-lab="tvl"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Join The Voice Lab ]</span></a>
       </div>
     </div>
   </div>
@@ -246,5 +246,6 @@
         We’ll invite you to a rehearsal to meet the section. Under 18? We’ll talk to a parent or guardian too.
       </p>
     </div>
-    <div class="editorial-fields flex-1 min-w-0 w-full"><livewire:application-form /></div>
+    <div class="editorial-fields editorial-application-panel flex-1 min-w-0 w-full"><livewire:application-form /></div>
+  </div>
 </div>

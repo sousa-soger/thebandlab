@@ -58,9 +58,9 @@ Invalid values fall back to format 1 and write a warning to the application log.
 
 ## Content and forms
 
-Seed data includes clearly labelled placeholder events, partner marks, and stock image URLs. Replace these in Filament before launch. Public form records are persisted before mail notifications are queued. Configure the queue worker and production mail transport for deployment.
+Manage concert and gallery content through Editorial Items and upload public images through Site Images in Filament. Public form records are persisted before mail notifications are queued. Configure the queue worker and production mail transport for deployment.
 
-Legacy URLs preserved by the rebuild include `/our-story`, `/our-services`, `/events`, `/our-milestones`, `/our-partners`, `/contact`, `/join-us`, `/join-our-band`, `/donate`, `/donation-form`, and `/in-kind-donation`.
+The About page links to `/our-partners`, and Support Us links to `/in-kind-donation`.
 
 ## Google Workspace mail
 
@@ -81,17 +81,6 @@ CONTACT_NOTIFICATION_EMAIL=contact@thebandlab.com
 Remove any existing `MAIL_URL` override. Run `php artisan migrate` to apply the contact form schema update, then `php artisan config:cache` and `php artisan queue:restart`. Run a supervised `php artisan queue:work` process if the queue connection is asynchronous. Submit one contact form using an inbox you control and verify the enquiry notification at `contact@thebandlab.com` and the acknowledgement at the test inbox.
 
 If app passwords are unavailable, ask the Workspace admin to configure Google’s SMTP relay for the deployment. [Google Workspace SMTP relay](https://knowledge.workspace.google.com/admin/gmail/advanced/route-outgoing-smtp-relay-messages-through-google)
-
-## Legacy content import
-
-Import a normalized JSON export with optional `pages`, `events`, `services`, `milestones`, `partners`, and `redirects` arrays:
-
-```bash
-php artisan tbl:import-legacy storage/app/imports/thebandlab.json --dry-run
-php artisan tbl:import-legacy storage/app/imports/thebandlab.json
-```
-
-Run the dry pass first. Records are matched by slug, title, or source path and updated safely inside a database transaction.
 
 ## Verification
 

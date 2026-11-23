@@ -12,7 +12,16 @@
         <label class="field"><span>Email *</span><input wire:model="email" type="email" autocomplete="email">@error('email')<small>{{ $message }}</small>@enderror</label>
         <label class="field"><span>Phone *</span><input wire:model="phone" type="tel" autocomplete="tel">@error('phone')<small>{{ $message }}</small>@enderror</label>
         <label class="field"><span>Date of birth</span><input wire:model="dateOfBirth" type="date">@error('dateOfBirth')<small>{{ $message }}</small>@enderror</label>
-        <label class="field"><span>Preferred Lab</span><select wire:model="labId"><option value="">Open to any Lab</option>@foreach ($labs as $lab)<option value="{{ $lab->id }}">{{ $lab->code->value }} / {{ $lab->name }}</option>@endforeach</select>@error('labId')<small>{{ $message }}</small>@enderror</label>
+        <label class="field">
+            <span>Preferred Lab</span>
+            <select wire:model="labId" data-preferred-lab>
+                <option value="">Open to any Lab</option>
+                @foreach ($labs as $lab)
+                    <option value="{{ $lab->id }}" data-lab-code="{{ $lab->code->value }}">{{ $lab->name }}</option>
+                @endforeach
+            </select>
+            @error('labId')<small>{{ $message }}</small>@enderror
+        </label>
         <label class="field field-wide"><span>Instrument, voice, or role</span><input wire:model="instrumentOrRole" type="text">@error('instrumentOrRole')<small>{{ $message }}</small>@enderror</label>
         <label class="field field-wide"><span>Relevant experience</span><textarea wire:model="experience" rows="5"></textarea>@error('experience')<small>{{ $message }}</small>@enderror</label>
     </div>

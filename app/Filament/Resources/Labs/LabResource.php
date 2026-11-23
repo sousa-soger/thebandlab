@@ -11,19 +11,15 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\IconEntry;
-use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -44,22 +40,6 @@ class LabResource extends Resource
                     ->required(),
                 TextInput::make('slug')
                     ->required(),
-                TextInput::make('tagline')
-                    ->required(),
-                Textarea::make('summary')
-                    ->required()
-                    ->columnSpanFull(),
-                TextInput::make('accent')
-                    ->required()
-                    ->default('#EDEDED'),
-                TextInput::make('accent_dark')
-                    ->required()
-                    ->default('#EDEDED'),
-                FileUpload::make('image_url')
-                    ->image()
-                    ->disk('public')
-                    ->directory('content/labs')
-                    ->visibility('public'),
                 TextInput::make('display_order')
                     ->required()
                     ->numeric()
@@ -77,13 +57,6 @@ class LabResource extends Resource
                     ->badge(),
                 TextEntry::make('name'),
                 TextEntry::make('slug'),
-                TextEntry::make('tagline'),
-                TextEntry::make('summary')
-                    ->columnSpanFull(),
-                TextEntry::make('accent'),
-                TextEntry::make('accent_dark'),
-                ImageEntry::make('image_url')
-                    ->placeholder('-'),
                 TextEntry::make('display_order')
                     ->numeric(),
                 IconEntry::make('is_active')
@@ -108,13 +81,6 @@ class LabResource extends Resource
                     ->searchable(),
                 TextColumn::make('slug')
                     ->searchable(),
-                TextColumn::make('tagline')
-                    ->searchable(),
-                TextColumn::make('accent')
-                    ->searchable(),
-                TextColumn::make('accent_dark')
-                    ->searchable(),
-                ImageColumn::make('image_url'),
                 TextColumn::make('display_order')
                     ->numeric()
                     ->sortable(),

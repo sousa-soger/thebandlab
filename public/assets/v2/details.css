@@ -5,9 +5,3 @@
 .detail main :is(h1, h2, p) { margin-block: revert; }
 .detail main :is(h1, h2) { font-weight: revert; }
 .detail main h2 { font-size: revert; }
-
-.event-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 2rem 0; }
-.event-facts div { border-top: 1px solid #33332f; padding-top: .6rem; }
-.event-facts dt { color: #a9a9a3; font-size: .8rem; }
-.event-facts dd { margin: .2rem 0 0; }
-.event-overview { max-width: 66ch; }

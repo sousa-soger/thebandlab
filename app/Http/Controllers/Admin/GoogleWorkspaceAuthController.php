@@ -20,6 +20,7 @@ class GoogleWorkspaceAuthController extends Controller
 {
     public function redirect(): RedirectResponse|View
     {
+        abort_if(config('editorial.password_only'), 404);
         if (! $this->isConfigured()) {
             return $this->finishInPopup(
                 successful: false,
@@ -37,6 +38,7 @@ class GoogleWorkspaceAuthController extends Controller
 
     public function callback(): View
     {
+        abort_if(config('editorial.password_only'), 404);
         try {
             /** @var GoogleUser $googleUser */
             $googleUser = Socialite::driver('google')->user();

@@ -29,18 +29,26 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('The Band Lab')
-            ->login()
+            ->login(config('editorial.password_only') ? \App\Auth\PasswordLogin::class : \Filament\Auth\Pages\Login::class)
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
-                fn (): string => view('filament.auth.google-login')->render(),
+                fn (): string => config('editorial.password_only') ? '' : view('filament.auth.google-login')->render(),
             )
+            ->navigationItems([
+                \Filament\Navigation\NavigationItem::make('Content workspace')->url(fn () => route('filament.admin.workspace.index'))
+                    ->icon('heroicon-o-photo'),
+            ])
+            ->authenticatedRoutes(function (Panel $panel) {
+                \Illuminate\Support\Facades\Route::middleware($panel->isMultiFactorAuthenticationRequired() ? [$panel->getMultiFactorAuthenticationRequiredMiddleware()] : [])
+                    ->group(base_path('routes/workspace.php'));
+            })
             ->profile()
-            ->multiFactorAuthentication([
+            ->multiFactorAuthentication(config('editorial.password_only') ? [] : [
                 AppAuthentication::make()
                     ->brandName('The Band Lab Admin')
                     ->codeWindow(1)
                     ->recoverable(),
-            ], isRequired: true)
+            ], isRequired: !config('editorial.password_only'))
             ->colors([
                 'primary' => Color::Gray,
             ])

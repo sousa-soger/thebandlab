@@ -41,7 +41,11 @@
                 </div>
 
                 <div class="hero-copy">
-                    <h1>We perform at Sarawak’s biggest events. <span>And we keep Sarawak playing.</span></h1>
+                    <h1>We perform at<br>
+                        Sarawak’s<br>
+                        biggest events.<br>
+                        And we keep<br>
+                        Sarawak playing.</h1>
                     <p class="hero-description">Book us for galas, state functions, launches and weddings, from a solo musician to a 65-piece orchestra. Or join our wind band, string and choir programmes, alongside 180+ members aged 12 to 70+.</p>
                     <div class="hero-actions">
                         <a class="action action-primary" href="{{ route('editorial.book-us') }}">[ Book a Performance ]</a>
@@ -60,11 +64,15 @@
                         <div class="orbit-tilt" aria-hidden="true">
                             <div class="orbit">
                                 @for ($tile = 0; $tile < 12; $tile++)
-                                    <div class="orbit-tile" style="--angle: {{ $tile * 30 }}deg">
+                                    <div id="placement-orbit-{{ $tile + 1 }}" class="orbit-tile" style="--angle: {{ $tile * 30 }}deg">
                                         @php($orbitImage = $siteImages->get('orbit-'.($tile + 1))?->image)
                                         @php($orbitUrl = asset($orbitImage ? 'storage/'.$orbitImage : 'assets/v2/orbit-tile.png'))
-                                        <img class="orbit-face" src="{{ $orbitUrl }}" alt="">
-                                        <img class="orbit-face orbit-face-back" src="{{ $orbitUrl }}" alt="">
+                                        @for ($slice = 0; $slice < 12; $slice++)
+                                            <span class="orbit-slice" style="--slice: {{ $slice }}">
+                                                <span class="orbit-surface"><img src="{{ $orbitUrl }}" alt=""></span>
+                                                <span class="orbit-surface orbit-surface-back"><img src="{{ $orbitUrl }}" alt=""></span>
+                                            </span>
+                                        @endfor
                                     </div>
                                 @endfor
                             </div>

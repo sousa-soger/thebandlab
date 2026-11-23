@@ -21,10 +21,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         \Illuminate\Support\Facades\View::composer(['site.home', 'site.editorial.layout'], function ($view) {
-            $view->with('siteImages', \App\Models\SiteImage::whereNotNull('image')->get()->keyBy('slot'));
+            $view->with('siteImages', request()->attributes->get('previewImages') ?? \App\Models\SiteImage::whereNotNull('image')->get()->keyBy('slot'));
         });
         \Illuminate\Support\Facades\View::composer(['site.home', 'site.editorial.concerts'], function ($view) {
-            $items = \App\Models\EditorialItem::orderBy('position')->orderBy('id')->get();
+            $items = request()->attributes->get('previewItems') ?? \App\Models\EditorialItem::where('published', true)->orderBy('position')->orderBy('id')->get();
             $view->with([
                 'gallery' => $items->where('gallery', true)->sortBy('gallery_position')->values(),
                 'upcoming' => $items->where('listing', 'upcoming'),

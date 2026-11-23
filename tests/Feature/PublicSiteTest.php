@@ -25,17 +25,8 @@ class PublicSiteTest extends TestCase
             '/',
             '/home',
             '/performances/acg-concert',
-            '/our-services',
-            '/events',
-            '/our-milestones',
             '/our-partners',
-            '/faqs',
-            '/our-story',
-            '/our-objectives',
             '/contact',
-            '/join-us',
-            '/donate',
-            '/donation-form',
             '/in-kind-donation',
             '/book-us',
             '/programmes',
@@ -50,7 +41,22 @@ class PublicSiteTest extends TestCase
             '/policies',
         ] as $path) {
             $response = $this->get($path)->assertOk()->assertDontSee('v2-directory');
-            $this->assertSame(1, substr_count($response->getContent(), 'data-section="Footer"'), $path);
+            $footerCount = str_starts_with($path, '/shop/') ? 0 : 1;
+            $this->assertSame($footerCount, substr_count($response->getContent(), 'data-section="Footer"'), $path);
+        }
+    }
+
+    public function test_retired_urls_return_the_custom_not_found_page(): void
+    {
+        foreach ([
+            '/our-story', '/our-objectives', '/our-milestones', '/our-services', '/join-us',
+            '/faqs', '/newsletter', '/media', '/donate', '/donation-form', '/events',
+            '/performances/tapang-club', '/performances/tiny-fest', '/performances/gembiria',
+            '/performances/christmas-for-good', '/performances/sspca', '/performances/sifma-6',
+            '/performances/sibocfest-2026', '/join-our-band', '/v2', '/v2/about',
+            '/v2/performances/acg-concert',
+        ] as $path) {
+            $this->get($path)->assertNotFound()->assertSee('This page is not in the score.');
         }
     }
 
@@ -66,7 +72,7 @@ class PublicSiteTest extends TestCase
         $this->post('/shop/products/enamel-pin', ['quantity' => 1]);
         $this->get('/shop/cart')->assertOk()->assertSee('RM125.00');
         $this->post('/shop/cart?remove=1', ['item' => 'enamel-pin'])->assertRedirect('/shop/cart');
-        $this->get('/shop/checkout')->assertOk()->assertSee('RM110.00')->assertSee('data-section="Footer"', false);
+        $this->get('/shop/checkout')->assertOk()->assertSee('RM110.00')->assertDontSee('data-section="Footer"', false);
         $this->from('/shop/checkout')->post('/shop/checkout', ['email' => 'invalid'])
             ->assertSessionHasErrors(['name', 'phone', 'email', 'delivery', 'payment']);
         $this->post('/shop/checkout', [
@@ -77,8 +83,16 @@ class PublicSiteTest extends TestCase
             'payment' => 'fpx',
         ])->assertRedirect('/shop/order-confirmed');
         $this->get('/shop/order-confirmed')->assertOk()->assertSee('RM120.00')->assertSee('Demo Buyer')
-            ->assertSee('data-section="Footer"', false);
+            ->assertDontSee('data-section="Footer"', false);
         $this->get('/shop/cart')->assertSee('Your cart is empty.');
+    }
+
+    public function test_programmes_only_offer_the_three_active_labs(): void
+    {
+        $this->get('/programmes')->assertOk()
+            ->assertSee('The Band Lab')->assertSee('The Strings Lab')->assertSee('The Voice Lab')
+            ->assertDontSee('The Event Lab');
+        $this->assertDatabaseMissing('labs', ['code' => 'tel']);
     }
 
     public function test_unknown_route_returns_the_custom_not_found_page(): void
@@ -93,6 +107,17 @@ class PublicSiteTest extends TestCase
     public function test_admin_requires_authentication(): void
     {
         $this->get('/admin')->assertRedirect('/admin/login');
+    }
+
+    public function test_retired_admin_resources_and_tables_are_removed(): void
+    {
+        foreach (['services', 'events', 'faqs', 'impact-metrics', 'milestones', 'pages', 'partners'] as $resource) {
+            $this->get('/admin/'.$resource)->assertNotFound();
+        }
+
+        foreach (['services', 'events', 'faqs', 'impact_metrics', 'milestones', 'pages', 'partners', 'lab_partner'] as $table) {
+            $this->assertFalse(\Illuminate\Support\Facades\Schema::hasTable($table), $table);
+        }
     }
 
     public function test_seeded_administrator_can_access_the_content_workspace(): void

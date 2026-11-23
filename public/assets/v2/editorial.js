@@ -1,5 +1,32 @@
 const checkout = document.querySelector('[data-checkout]');
 
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-join-lab]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+    const select = document.querySelector('#join [data-preferred-lab]');
+    if (!select) return;
+
+    const option = Array.from(select.options).find((entry) => entry.dataset.labCode === link.dataset.joinLab);
+    if (!option || select.value === option.value) return;
+
+    select.value = option.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+for (const control of document.querySelectorAll('[data-quantity]')) {
+    const input = control.querySelector('input');
+    for (const button of control.querySelectorAll('[data-quantity-step]')) {
+        button.addEventListener('click', () => {
+            if (button.dataset.quantityStep === 'up') {
+                input.stepUp();
+            } else {
+                input.stepDown();
+            }
+        });
+    }
+}
+
 checkout?.addEventListener('change', (event) => {
     if (event.target.name !== 'delivery') return;
 
@@ -38,7 +65,8 @@ for (const button of document.querySelectorAll('[data-filter]')) {
             option.setAttribute('aria-pressed', String(option === button));
         }
         for (const card of document.querySelectorAll(`[data-section^="${prefix}"]`)) {
-            card.hidden = filter !== 'All' && !card.textContent.includes(filter);
+            const matches = filterKind === 'concert' ? card.dataset.category === filter : card.textContent.includes(filter);
+            card.hidden = filter !== 'All' && !matches;
         }
     });
 }

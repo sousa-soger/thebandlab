@@ -9,7 +9,6 @@ enum LabCode: string implements HasLabel
     case TBL = 'tbl';
     case TSL = 'tsl';
     case TVL = 'tvl';
-    case TEL = 'tel';
 
     public function label(): string
     {
@@ -17,7 +16,6 @@ enum LabCode: string implements HasLabel
             self::TBL => 'The Band Lab',
             self::TSL => 'The Strings Lab',
             self::TVL => 'The Voice Lab',
-            self::TEL => 'The Event Lab',
         };
     }
 

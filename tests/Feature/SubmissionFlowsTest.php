@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Livewire\ApplicationForm;
 use App\Livewire\ContactForm;
-use App\Livewire\DonationForm;
 use App\Livewire\InKindDonationForm;
 use App\Livewire\NewsletterForm;
 use App\Models\Lab;
@@ -96,28 +95,6 @@ class SubmissionFlowsTest extends TestCase
             ->assertSet('submitted', true);
 
         $this->assertDatabaseHas('applications', ['email' => 'jules@example.test']);
-    }
-
-    public function test_financial_donation_record_is_persisted(): void
-    {
-        Livewire::test(DonationForm::class)
-            ->set('firstName', 'Maya')
-            ->set('lastName', 'Lee')
-            ->set('email', 'maya@example.test')
-            ->set('phone', '0120000000')
-            ->set('address', '10 Music Road')
-            ->set('postcode', '93000')
-            ->set('city', 'Kuching')
-            ->set('state', 'Sarawak')
-            ->set('country', 'Malaysia')
-            ->set('amount', '50.00')
-            ->set('transferMethod', 'bank_transfer')
-            ->set('consent', true)
-            ->call('submit')
-            ->assertHasNoErrors()
-            ->assertSet('submitted', true);
-
-        $this->assertDatabaseHas('donations', ['email' => 'maya@example.test', 'amount' => 50]);
     }
 
     public function test_in_kind_offer_and_newsletter_subscription_are_persisted(): void

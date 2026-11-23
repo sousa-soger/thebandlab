@@ -1,4 +1,4 @@
-<section class="editorial-intro">
+<section class="editorial-intro editorial-contact-intro">
     <p class="editorial-small editorial-gold">■ Contact</p>
     <h1>Talk to us.</h1>
     <p class="editorial-lede"><a href="{{ route('editorial.book-us') }}#enquiry">Booking an event? The enquiry form gets you a proposal fastest.</a><br>For everything else, message us here.</p>

@@ -5,8 +5,7 @@
   <h1 class="[word-break:break-word]  font-medium leading-none not-italic relative shrink-0 text-[#ededea] text-[76px] tracking-[-1.52px] uppercase w-[900px]">
     The fine print, kept plain.
   </h1>
-  <div class="content-stretch flex gap-[8px] items-start overflow-clip relative shrink-0" data-section="Frame">
-    <div class="bg-[#ededea] border border-[#ededea] border-solid content-stretch flex items-start overflow-clip px-[18px] py-[14px] relative shrink-0" data-section="Frame">
+  <div class="flex flex-wrap gap-[8px] items-start relative" aria-label="Policy sections">
     <a class="editorial-filter" href="#terms" data-policy="terms" aria-current="true">Terms of engagement</a>
     <a class="editorial-filter" href="#shipping" data-policy="shipping">Shipping &amp; returns</a>
     <a class="editorial-filter" href="#privacy" data-policy="privacy">Privacy</a>

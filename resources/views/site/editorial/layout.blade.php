@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} | The Band Lab</title>
     @include('site.editorial.footer-styles')
+    @if(in_array($screen, ['item','product'], true))<link rel="stylesheet" href="{{ asset('assets/v2/item.css') }}">@endif
     @livewireStyles
 </head>
 <body class="editorial-site">
@@ -19,7 +20,9 @@
         @endif
         @include('site.editorial.'.$screen)
     </main>
-    @include('site.editorial.footer')
+    @unless(in_array($screen, ['product', 'cart', 'checkout', 'confirmed'], true))
+        @include('site.editorial.footer', ['showWhatsAppNumber' => true])
+    @endunless
     @include('site.editorial.footer-scripts')
 </body>
 </html>

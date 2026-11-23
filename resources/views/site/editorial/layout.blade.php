@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | The Band Lab</title>
+    @include('site.editorial.footer-styles')
+    @livewireStyles
+</head>
+<body class="editorial-site">
+    <a href="#main" class="skip-link">Skip to content</a>
+    @include('site.editorial.header')
+    <main id="main">
+        @if(isset($cartCount) && $screen !== 'confirmed') @include('site.editorial.shop-bar') @endif
+        @if($errors->any() && isset($cartCount))
+            <ul class="editorial-errors" role="alert">
+                @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+            </ul>
+        @endif
+        @include('site.editorial.'.$screen)
+    </main>
+    @include('site.editorial.footer')
+    @include('site.editorial.footer-scripts')
+</body>
+</html>

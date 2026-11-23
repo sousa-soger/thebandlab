@@ -1,0 +1,163 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Socialite\Socialite;
+use Laravel\Socialite\Two\User as GoogleUser;
+use Tests\TestCase;
+
+class GoogleWorkspaceAuthTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set([
+            'services.google.client_id' => 'google-client-id',
+            'services.google.client_secret' => 'google-client-secret',
+            'services.google.redirect' => '/admin/auth/google/callback',
+            'services.google.default_admin_role' => 'content_admin',
+        ]);
+    }
+
+    public function test_admin_login_offers_google_workspace_sign_in(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('Continue with Google')
+            ->assertSee('@thebandlab.com');
+    }
+
+    public function test_google_redirect_opens_the_workspace_account_chooser(): void
+    {
+        Socialite::fake('google');
+
+        $this->get('/admin/auth/google')->assertRedirect();
+    }
+
+    public function test_verified_workspace_user_is_provisioned_and_signed_in(): void
+    {
+        Socialite::fake('google', $this->googleUser());
+
+        $this->get('/admin/auth/google/callback')
+            ->assertOk()
+            ->assertSee('Signed in successfully');
+
+        $user = User::query()->where('email', 'member@thebandlab.com')->firstOrFail();
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('google-workspace-user-123', $user->google_id);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertTrue($user->is_active);
+        $this->assertTrue($user->hasRole('content_admin'));
+
+        $this->get('/admin')
+            ->assertRedirect('/admin/multi-factor-authentication/set-up');
+    }
+
+    public function test_google_sign_in_links_an_existing_authorized_user_without_changing_their_role(): void
+    {
+        $admin = User::query()->where('email', 'admin@thebandlab.com')->firstOrFail();
+
+        Socialite::fake('google', $this->googleUser([
+            'id' => 'existing-admin-google-id',
+            'name' => $admin->name,
+            'email' => $admin->email,
+        ]));
+
+        $this->get('/admin/auth/google/callback')->assertOk();
+
+        $admin->refresh();
+
+        $this->assertAuthenticatedAs($admin);
+        $this->assertSame('existing-admin-google-id', $admin->google_id);
+        $this->assertTrue($admin->hasRole('super_admin'));
+        $this->assertFalse($admin->hasRole('content_admin'));
+    }
+
+    public function test_non_workspace_and_lookalike_google_accounts_are_rejected(): void
+    {
+        foreach ([
+            ['personal@gmail.com', 'gmail.com'],
+            ['member@thebandlab.com.attacker.test', 'thebandlab.com.attacker.test'],
+            ['member@thebandlab.com', 'attacker.test'],
+        ] as $index => [$email, $hostedDomain]) {
+            Socialite::fake('google', $this->googleUser([
+                'id' => 'rejected-google-id-'.$index,
+                'email' => $email,
+                'hd' => $hostedDomain,
+            ]));
+
+            $this->get('/admin/auth/google/callback')
+                ->assertOk()
+                ->assertSessionHas('google_auth_error');
+
+            $this->assertGuest();
+            $this->assertDatabaseMissing('users', ['google_id' => 'rejected-google-id-'.$index]);
+        }
+    }
+
+    public function test_unverified_google_email_is_rejected(): void
+    {
+        Socialite::fake('google', $this->googleUser([
+            'id' => 'unverified-google-id',
+            'email_verified' => false,
+        ]));
+
+        $this->get('/admin/auth/google/callback')
+            ->assertOk()
+            ->assertSessionHas('google_auth_error');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['google_id' => 'unverified-google-id']);
+    }
+
+    public function test_inactive_workspace_user_remains_blocked(): void
+    {
+        $admin = User::query()->where('email', 'admin@thebandlab.com')->firstOrFail();
+        $admin->forceFill(['is_active' => false])->save();
+
+        Socialite::fake('google', $this->googleUser([
+            'id' => 'inactive-admin-google-id',
+            'email' => $admin->email,
+        ]));
+
+        $this->get('/admin/auth/google/callback')
+            ->assertOk()
+            ->assertSessionHas('google_auth_error');
+
+        $this->assertGuest();
+    }
+
+    public function test_missing_google_credentials_returns_a_configuration_message(): void
+    {
+        config()->set([
+            'services.google.client_id' => null,
+            'services.google.client_secret' => null,
+        ]);
+
+        $this->get('/admin/auth/google')
+            ->assertOk()
+            ->assertSessionHas('google_auth_error');
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function googleUser(array $overrides = []): GoogleUser
+    {
+        return GoogleUser::fake(array_merge([
+            'id' => 'google-workspace-user-123',
+            'name' => 'Workspace Member',
+            'email' => 'member@thebandlab.com',
+            'email_verified' => true,
+            'hd' => 'thebandlab.com',
+        ], $overrides));
+    }
+}

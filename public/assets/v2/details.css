@@ -1,0 +1,13 @@
+.detail{margin:0;background:#0b0b0b;color:#ededea;font:1.1rem/1.6 Arial,sans-serif}.detail header,.detail main{padding:2rem clamp(1.25rem,6vw,6rem)}.detail main{max-width:60rem;margin:auto;min-height:40vh}.detail h1{font-size:clamp(2.5rem,7vw,6rem);line-height:1.05}.detail img{max-width:100%}.detail :is(header,main) a{color:inherit;text-decoration:underline;text-underline-offset:.22em}.detail main form{display:grid;gap:1rem}.detail main label{display:block}.detail main :is(input,select,textarea){max-width:100%;box-sizing:border-box;padding:.6rem}.detail main button{padding:.7rem 1rem;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.detail h1,header h1{animation:v2-enter .4s ease-out}@keyframes v2-enter{from{opacity:0;transform:translateY(8px)}}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.action{transition:opacity .15s ease}.action:hover{opacity:.75}}
+
+.detail main :is(h1, h2, p) { margin-block: revert; }
+.detail main :is(h1, h2) { font-weight: revert; }
+.detail main h2 { font-size: revert; }
+
+.event-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 2rem 0; }
+.event-facts div { border-top: 1px solid #33332f; padding-top: .6rem; }
+.event-facts dt { color: #a9a9a3; font-size: .8rem; }
+.event-facts dd { margin: .2rem 0 0; }
+.event-overview { max-width: 66ch; }

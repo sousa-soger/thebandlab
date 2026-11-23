@@ -1,0 +1,17 @@
+{
+    "pages": [
+        {
+            "title": "Legacy Programme",
+            "slug": "legacy-programme",
+            "excerpt": "Imported fixture content.",
+            "body": "A small fixture used to verify the transactional legacy importer."
+        }
+    ],
+    "redirects": [
+        {
+            "source_path": "/old-programme",
+            "destination_path": "/legacy-programme",
+            "status_code": 301
+        }
+    ]
+}

@@ -287,45 +287,12 @@ main { overflow-x: clip; }
 .ribbon-mask {
     position: absolute;
     inset: 0;
-    clip-path: var(--seam-clip);
+    z-index: 2;
+    overflow: clip;
     pointer-events: none;
 }
 
-.ribbon {
-    position: absolute;
-    top: calc(100% - 8.1vw - var(--edge-height));
-    left: -1rem;
-    display: flex;
-    width: max-content;
-    padding: .5em 1rem;
-    border-block: 1px solid #92938d;
-    box-shadow: inset 0 2px #e6e5df, inset 0 3px #afafa7;
-    transform: rotate(9deg);
-    transform-origin: 1rem top;
-    background: #e6e5df;
-    color: #151916;
-    font-size: clamp(8px, .78vw, 14px);
-    line-height: 1;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.ribbon-phrases,
-.ribbon-phrases span {
-    display: flex;
-    align-items: center;
-}
-
-.ribbon-phrases span { gap: 1em; padding-right: 1em; }
-
-.ribbon-phrases span::before {
-    content: "";
-    width: .35em;
-    height: .35em;
-    margin-right: .35em;
-    background: currentColor;
-    box-shadow: .7em 0 currentColor;
-}
+.ribbon-mask > .ribbon { top: calc(100% - clamp(32px, 3.4722vw, 67px)); }
 
 .about {
     padding: clamp(56px, 10vw, 140px) 0 120px;
@@ -341,7 +308,7 @@ main { overflow-x: clip; }
     align-items: center;
     gap: 10px 22px;
     justify-content: space-between;
-    padding: 22px max(clamp(20px, 5.5556vw, 80px), calc((100% - 1280px) / 2));
+    padding: 22px var(--editorial-inset);
     border-bottom: 1px solid #262624;
     background: #0b0b0b;
     color: #a9a9a3;
@@ -354,6 +321,7 @@ main { overflow-x: clip; }
 .home-proof .square-pair { color: #a98b5d; }
 
 .about-intro {
+    margin-inline: var(--editorial-inset);
     display: flex;
     align-items: center;
     gap: clamp(.65rem, 2vw, 1.25rem);
@@ -398,7 +366,7 @@ main { overflow-x: clip; }
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 28px;
-    width: calc(100% - 2 * clamp(20px, 5.5556vw, 80px));
+    width: calc(100% - 2 * var(--editorial-inset));
     max-width: 1280px;
     margin: 100px auto 0;
     padding-top: 32px;
@@ -464,10 +432,9 @@ main { overflow-x: clip; }
 
 .home-site .home-section {
     box-sizing: border-box;
-    max-width: 1440px;
-    margin-inline: auto;
-    padding-inline: clamp(20px, 5.5556vw, 80px);
+    padding-inline: var(--editorial-inset);
 }
+
 
 .home-offers {
     display: grid;
@@ -514,9 +481,7 @@ main { overflow-x: clip; }
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 28px 20px;
-    max-width: 1440px;
-    margin-inline: auto;
-    padding: 0 clamp(20px, 5.5556vw, 80px) 140px;
+    padding: 0 var(--editorial-inset) 140px;
 }
 
 @media (width < 768px) {

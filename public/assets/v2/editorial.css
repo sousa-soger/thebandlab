@@ -7,8 +7,15 @@
     font-display: swap;
 }
 
+:root {
+    --editorial-inset: max(clamp(20px, 5.5556vw, 80px), calc((100% - 1280px) / 2));
+}
+
+body.editorial-site [class~="px-[80px]"], .editorial-footer [class~="px-[80px]"] {
+    padding-inline: var(--editorial-inset);
+}
+
 body.editorial-site, .editorial-footer {
-    --editorial-inset: clamp(20px, 5.55vw, 80px);
     background: #0b0b0b;
     color: #ededea;
     font-family: Inter, Arial, sans-serif;
@@ -104,29 +111,49 @@ main select:not([multiple]):not([size]):disabled { opacity: .55; }
 .editorial-ticker {
     position: relative;
     width: 100%;
-    min-height: max(84px, calc(2.8vw + 38px));
+    min-height: max(84px, calc(3.85vw + 38px));
     overflow: clip;
 }
-.editorial-ticker-band {
+.editorial-ticker > .ribbon { top: calc(50% + 1.92vw - 1em); }
+.ribbon {
     position: absolute;
+    left: -2.7778vw;
     display: flex;
-    top: calc(50% + 1.4vw);
-    left: -32px;
-    width: calc(100% + 64px);
-    overflow: hidden;
-    background: #d9d9d4;
-    color: #0b0b0b;
-    padding-block: 9px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: normal;
-    letter-spacing: 1.44px;
+    width: max-content;
+    min-width: 106vw;
+    padding: .5em 1rem;
+    border-block: 1px solid #92938d;
+    box-shadow: inset 0 2px #e6e5df, inset 0 3px #afafa7;
+    transform: rotate(-2.2deg);
+    transform-origin: left top;
+    background: #e6e5df;
+    color: #151916;
+    font-family: Arial, sans-serif;
+    font-weight: 400;
+    letter-spacing: normal;
+    font-size: clamp(8px, .78vw, 14px);
+    line-height: 1;
     text-transform: uppercase;
-    white-space: pre;
-    transform-origin: left center;
-    transform: translateY(-50%) rotate(-1.6deg);
+    white-space: nowrap;
 }
-.editorial-ticker-band span { flex: none; }
+
+.ribbon-phrases,
+.ribbon-phrases span {
+    display: flex;
+    align-items: center;
+}
+
+.ribbon-phrases span { gap: 1em; padding-right: 1em; }
+
+.ribbon-phrases span::before {
+    content: "";
+    width: .35em;
+    height: .35em;
+    margin-right: .35em;
+    background: currentColor;
+    box-shadow: .7em 0 currentColor;
+}
+
 .square-marker,
 .square-pair::before,
 .square-pair::after {

@@ -1,10 +1,6 @@
 <footer id="contact" class="editorial-footer bg-[#0b0b0b] content-stretch flex flex-col items-start overflow-clip relative w-full" data-section="Footer">
       <div class="editorial-ticker" data-section="Ticker">
-        <div class="editorial-ticker-band" data-section="Ticker band">
-          @for ($repeat = 0; $repeat < 4; $repeat++)
-            <span @if($repeat > 0) aria-hidden="true" @endif>Kuching, Sarawak  <span class="square-pair" aria-hidden="true"></span>  Solo to 65-piece orchestra  <span class="square-pair" aria-hidden="true"></span>  Wind · Strings · Voice  <span class="square-pair" aria-hidden="true"></span>  Keep playing at any age  <span class="square-pair" aria-hidden="true"></span>  </span>
-          @endfor
-        </div>
+        @include('site.ribbon')
       </div>
       <div class="border-[#262624] border-b border-solid border-t content-stretch flex items-center justify-between overflow-clip px-[80px] py-[56px] relative shrink-0 w-full" style="background-image:url(&quot;data:image/svg+xml;utf8,&lt;svg viewBox='0 0 1440 218' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'&gt;&lt;rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/&gt;&lt;defs&gt;&lt;radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(86.747 0 0 30.278 1214.5 109)'&gt;&lt;stop stop-color='rgba(58,65,62,1)' offset='0'/&gt;&lt;stop stop-color='rgba(42,47,45,1)' offset='0.25'/&gt;&lt;stop stop-color='rgba(26,29,28,1)' offset='0.5'/&gt;&lt;stop stop-color='rgba(11,11,11,1)' offset='1'/&gt;&lt;/radialGradient&gt;&lt;/defs&gt;&lt;/svg&gt;&quot;)" data-section="Concert alerts" id="concert-alerts">
         <div class="[word-break:break-word] content-stretch flex flex-col gap-[10px] items-start not-italic overflow-clip relative shrink-0 uppercase" data-section="Copy">
@@ -114,7 +110,7 @@
               Facebook
             </a>
             <a href="https://wa.me/60166924298" class="relative shrink-0 text-[#ededea] uppercase">
-              WhatsApp +60 16-692 4298
+              WhatsApp
             </a>
             <a href="mailto:contact@thebandlab.com" class="relative shrink-0 text-[#ededea]">
               contact@thebandlab.com

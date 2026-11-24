@@ -7,7 +7,7 @@
     <title>The Band Lab</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;display=swap">
     @include('site.editorial.footer-styles')
-    <link rel="stylesheet" href="{{ asset('assets/v2/hero.css') }}?v={{ substr(hash_file('sha256', public_path('assets/v2/hero.css')), 0, 16) }}">
+    <link rel="stylesheet" href="{{ asset('assets/v2/hero.css') }}?v={{ substr(hash_file('sha256', public_path('assets/v2/hero.css')), 0, 16) }}-2">
     @livewireStyles
 </head>
 

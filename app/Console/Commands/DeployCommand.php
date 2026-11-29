@@ -22,6 +22,7 @@ class DeployCommand extends Command
         {--no-key : Skip generating APP_KEY when empty}
         {--seed : Run database seeders after migrating}
         {--no-filament-assets : Skip publishing Filament assets}
+        {--staged-build= : Publish an already-built Vite output directory without spawning Node/npm/pnpm}
         {--public-path= : Override the public webroot directory}
         {--node-bin= : Prepend a Node.js binary directory to PATH for frontend builds}';
 
@@ -68,7 +69,12 @@ class DeployCommand extends Command
             }
         }
 
-        if (! $this->option('no-build')) {
+        $stagedBuild = $this->option('staged-build');
+        if (is_string($stagedBuild) && trim($stagedBuild) !== '') {
+            if (! $this->publishFrontendFromStage(trim($stagedBuild), $publicPath)) {
+                return self::FAILURE;
+            }
+        } elseif (! $this->option('no-build')) {
             $nodeBin = is_string($this->option('node-bin')) ? $this->option('node-bin') : null;
             if (! $this->buildFrontendAssets($publicPath, $nodeBin)) {
                 return self::FAILURE;

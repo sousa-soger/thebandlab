@@ -164,4 +164,88 @@ class DeployCommandsTest extends TestCase
             $this->assertSame($validManifest, file_get_contents($publicRoot . '/build/manifest.json'));
         }
     }
+
+    public function test_update_command_publishes_from_staged_build_without_running_node(): void
+    {
+        $stageDir = $this->tempRoot . DIRECTORY_SEPARATOR . 'staged-vite';
+        $publicRoot = $this->tempRoot . DIRECTORY_SEPARATOR . 'public_html_staged';
+        File::ensureDirectoryExists($stageDir . DIRECTORY_SEPARATOR . 'assets');
+        File::ensureDirectoryExists($publicRoot);
+
+        file_put_contents($stageDir . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'app-333.js', 'console.log(3);');
+        file_put_contents($stageDir . DIRECTORY_SEPARATOR . 'manifest.json', json_encode([
+            'resources/js/app.js' => [
+                'file' => 'assets/app-333.js',
+                'isEntry' => true,
+            ],
+        ], JSON_THROW_ON_ERROR));
+
+        $originalPublic = $this->app->publicPath();
+
+        try {
+            $this->artisan('update', [
+                '--staged-build' => $stageDir,
+                '--no-migrate' => true,
+                '--no-optimize' => true,
+                '--no-down' => true,
+                '--no-filament-assets' => true,
+                '--no-queue-restart' => true,
+                '--public-path' => $publicRoot,
+            ])
+                ->expectsOutputToContain('2 frontend assets verified.')
+                ->expectsOutputToContain('Application update completed.')
+                ->assertExitCode(0);
+
+            $this->assertFileExists($publicRoot . '/build/assets/app-333.js');
+            $this->assertFileExists($publicRoot . '/build/manifest.json');
+        } finally {
+            $this->app->usePublicPath($originalPublic);
+        }
+    }
+
+    public function test_publish_staged_build_supports_build_symlink_inside_base_path_and_rejects_external_symlink(): void
+    {
+        $command = $this->app->make(UpdateCommand::class);
+        $stageDir = $this->tempRoot . DIRECTORY_SEPARATOR . 'stage-symlink';
+        File::ensureDirectoryExists($stageDir . DIRECTORY_SEPARATOR . 'assets');
+        file_put_contents($stageDir . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'app-444.js', 'console.log(4);');
+        file_put_contents($stageDir . DIRECTORY_SEPARATOR . 'manifest.json', json_encode([
+            'resources/js/app.js' => [
+                'file' => 'assets/app-444.js',
+                'isEntry' => true,
+            ],
+        ], JSON_THROW_ON_ERROR));
+
+        $internalTarget = storage_path('framework/test-build-target-' . uniqid('', true));
+        $externalTarget = $this->tempRoot . DIRECTORY_SEPARATOR . 'outside-target';
+        $publicWithInternalLink = $this->tempRoot . DIRECTORY_SEPARATOR . 'web-internal-link';
+        $publicWithExternalLink = $this->tempRoot . DIRECTORY_SEPARATOR . 'web-external-link';
+        File::ensureDirectoryExists($internalTarget);
+        File::ensureDirectoryExists($externalTarget);
+        File::ensureDirectoryExists($publicWithInternalLink);
+        File::ensureDirectoryExists($publicWithExternalLink);
+
+        try {
+            $internalLink = $publicWithInternalLink . DIRECTORY_SEPARATOR . 'build';
+            $externalLink = $publicWithExternalLink . DIRECTORY_SEPARATOR . 'build';
+
+            if (! @symlink($internalTarget, $internalLink) || ! @symlink($externalTarget, $externalLink)) {
+                $this->markTestSkipped('Symlink creation requires elevated privileges on this Windows host.');
+            }
+
+            $count = $command->publishStagedBuild($stageDir, $publicWithInternalLink);
+            $this->assertSame(2, $count);
+            $this->assertFileExists($internalTarget . '/assets/app-444.js');
+
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Unexpected symbolic link at build directory');
+            $command->publishStagedBuild($stageDir, $publicWithExternalLink);
+        } finally {
+            @unlink($publicWithInternalLink . DIRECTORY_SEPARATOR . 'build');
+            @unlink($publicWithExternalLink . DIRECTORY_SEPARATOR . 'build');
+            if (is_dir($internalTarget)) {
+                File::deleteDirectory($internalTarget);
+            }
+        }
+    }
 }

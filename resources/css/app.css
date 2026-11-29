@@ -34,9 +34,9 @@ img, canvas { display: block; max-width: 100%; }
 .skip-link:focus { transform: none; }
 .site-main { min-height: 70vh; }
 
-.site-header { position: fixed; z-index: 50; inset: 0 0 auto; height: var(--header-height); border-bottom: 1px solid transparent; transition: background .35s ease, border-color .35s ease; }
-.site-header.is-scrolled { background: rgba(5,5,5,.9); border-color: var(--line); backdrop-filter: blur(16px); }
-.site-nav { height: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3rem; }
+body:not(.editorial-site) .site-header { position: fixed; z-index: 50; inset: 0 0 auto; height: var(--header-height); border-bottom: 1px solid transparent; transition: background .35s ease, border-color .35s ease; }
+body:not(.editorial-site) .site-header.is-scrolled { background: rgba(5,5,5,.9); border-color: var(--line); backdrop-filter: blur(16px); }
+body:not(.editorial-site) .site-nav { height: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3rem; }
 body:not(.home-site) .wordmark { display: inline-flex; align-items: center; gap: .8rem; width: max-content; }
 .wordmark span { font-family: 'Outfit Variable', Arial, sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -.09em; }
 .wordmark small { max-width: 4rem; font-family: 'Space Mono', monospace; font-size: .58rem; line-height: 1.1; letter-spacing: .08em; text-transform: uppercase; }

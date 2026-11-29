@@ -78,11 +78,36 @@ trait RunsDeploymentSteps
     }
 
     /**
+     * Publish an already-built frontend staging directory atomically into <publicPath>/build.
+     */
+    protected function publishFrontendFromStage(string $stageDir, string $publicPath): bool
+    {
+        $this->info('==> Publishing staged frontend assets atomically');
+
+        try {
+            $publishedCount = $this->publishStagedBuild($stageDir, $publicPath);
+            $this->line("{$publishedCount} frontend assets verified.");
+
+            return true;
+        } catch (Throwable $exception) {
+            $this->error("Frontend asset publication failed: {$exception->getMessage()}");
+
+            return false;
+        }
+    }
+
+    /**
      * Install Node dependencies, build Vite assets into staging, and publish them atomically.
      */
     protected function buildFrontendAssets(string $publicPath, ?string $nodeBin = null): bool
     {
-        $this->info('==> Checking Node.js and pnpm tooling');
+        if (! function_exists('proc_open')) {
+            $this->error("PHP's proc_open() is disabled on this host, so Artisan cannot spawn Node.js/pnpm directly. Build assets via TBL Deployer (--staged-build=<dir>) or pass --no-build to skip.");
+
+            return false;
+        }
+
+        $this->info('==> Checking Node.js and package manager tooling');
 
         $env = $this->buildProcessEnvironment($nodeBin);
 
@@ -101,19 +126,33 @@ trait RunsDeploymentSteps
         }
 
         $pnpmCheck = $this->runExternalProcess(['pnpm', '--version'], $env);
-        if (! $pnpmCheck['ok']) {
-            $this->error('pnpm is not available in PATH.');
+        $usePnpm = $pnpmCheck['ok'];
 
-            return false;
+        if (! $usePnpm) {
+            $npmCheck = $this->runExternalProcess(['npm', '--version'], $env);
+            if (! $npmCheck['ok']) {
+                $this->error('Neither pnpm nor npm is available in PATH.');
+
+                return false;
+            }
         }
 
-        $this->info('==> Installing frontend dependencies (pnpm install)');
-        $installResult = $this->runExternalProcess(
-            ['pnpm', 'install', '--frozen-lockfile', '--prod=false'],
-            array_merge($env, ['CI' => 'true']),
-        );
+        if ($usePnpm) {
+            $this->info('==> Installing frontend dependencies (pnpm install)');
+            $installResult = $this->runExternalProcess(
+                ['pnpm', 'install', '--frozen-lockfile', '--prod=false'],
+                array_merge($env, ['CI' => 'true']),
+            );
+        } else {
+            $this->info('==> Installing frontend dependencies (npm install)');
+            $installResult = $this->runExternalProcess(
+                ['npm', 'install', '--no-audit', '--no-fund'],
+                array_merge($env, ['CI' => 'true']),
+            );
+        }
+
         if (! $installResult['ok']) {
-            $this->error('pnpm install failed.');
+            $this->error('Frontend dependency installation failed.');
 
             return false;
         }
@@ -127,21 +166,18 @@ trait RunsDeploymentSteps
 
         try {
             $this->info('==> Building frontend assets (vite build)');
-            $buildResult = $this->runExternalProcess(
-                ['pnpm', 'exec', 'vite', 'build', '--outDir', $stageDir, '--emptyOutDir'],
-                $env,
-            );
+            $buildCommand = $usePnpm
+                ? ['pnpm', 'exec', 'vite', 'build', '--outDir', $stageDir, '--emptyOutDir']
+                : ['npx', 'vite', 'build', '--outDir', $stageDir, '--emptyOutDir'];
+
+            $buildResult = $this->runExternalProcess($buildCommand, $env);
             if (! $buildResult['ok']) {
                 $this->error('Frontend build failed.');
 
                 return false;
             }
 
-            $this->info('==> Publishing frontend assets atomically');
-            $publishedCount = $this->publishStagedBuild($stageDir, $publicPath);
-            $this->line("{$publishedCount} frontend assets verified.");
-
-            return true;
+            return $this->publishFrontendFromStage($stageDir, $publicPath);
         } catch (Throwable $exception) {
             $this->error("Frontend asset publication failed: {$exception->getMessage()}");
 
@@ -216,8 +252,7 @@ trait RunsDeploymentSteps
             throw new RuntimeException('Missing Vite entry point in manifest.');
         }
 
-        $buildRoot = $publicPath . DIRECTORY_SEPARATOR . 'build';
-        $this->ensureDirectorySafe($buildRoot);
+        $buildRoot = $this->resolveBuildRoot($publicPath);
 
         // Always publish manifest.json last so clients never see a manifest before its assets exist.
         usort($files, static fn (string $a, string $b): int => ($a === $manifestRelPath ? 1 : 0) <=> ($b === $manifestRelPath ? 1 : 0));
@@ -385,6 +420,40 @@ trait RunsDeploymentSteps
         }
 
         return $current;
+    }
+
+    protected function resolveBuildRoot(string $publicPath): string
+    {
+        $buildRoot = $publicPath . DIRECTORY_SEPARATOR . 'build';
+
+        if (! is_link($buildRoot)) {
+            $this->ensureDirectorySafe($buildRoot);
+
+            return $buildRoot;
+        }
+
+        $resolved = realpath($buildRoot);
+        if ($resolved === false || ! is_dir($resolved)) {
+            throw new RuntimeException("Unexpected symbolic link at build directory: {$buildRoot}");
+        }
+
+        $allowedBases = array_filter([realpath(base_path()), realpath($publicPath)], 'is_string');
+        $normalizedTarget = str_replace('\\', '/', rtrim($resolved, '/\\'));
+        $isAllowed = false;
+
+        foreach ($allowedBases as $allowedBase) {
+            $normalizedBase = str_replace('\\', '/', rtrim($allowedBase, '/\\'));
+            if ($normalizedTarget === $normalizedBase || str_starts_with($normalizedTarget, $normalizedBase . '/')) {
+                $isAllowed = true;
+                break;
+            }
+        }
+
+        if (! $isAllowed) {
+            throw new RuntimeException("Unexpected symbolic link at build directory: {$buildRoot}");
+        }
+
+        return $resolved;
     }
 
     protected function ensureDirectorySafe(string $directory): void

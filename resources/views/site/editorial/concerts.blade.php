@@ -26,20 +26,26 @@
     <div class="content-stretch flex flex-[1_0_0] flex-col gap-[20px] items-start min-w-px overflow-clip relative" data-section="Frame">
       @foreach($upcoming as $item)
       <div class="border border-[#33332f] border-solid content-stretch flex items-start overflow-clip relative shrink-0 w-full" data-section="Upcoming/{{ $item->title }}">
-        @include('site.editorial.photo', ['classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col items-start justify-end p-[14px] relative shrink-0 size-[240px]", 'image' => $item->image, 'caption' => 'Poster · '.$item->title])
+        <a href="{{ $item->publicUrl() }}" class="shrink-0">
+          @include('site.editorial.photo', ['classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col items-start justify-end p-[14px] relative shrink-0 size-[240px]", 'image' => $item->image, 'caption' => 'Poster · '.$item->title])
+        </a>
         <div class="content-stretch flex flex-[1_0_0] flex-col gap-[12px] items-start min-w-px overflow-clip p-[24px] relative" data-section="Frame">
           <p class="[word-break:break-word]  font-normal leading-[normal] min-w-full not-italic relative shrink-0 text-[#c9ae82] text-[11px] tracking-[1.32px] uppercase w-[min-content]">
             {{ $item->subtitle }}
           </p>
-          <p class="[word-break:break-word]  font-medium leading-none min-w-full not-italic relative shrink-0 text-[#ededea] text-[30px] tracking-[-0.6px] uppercase w-[min-content]">
+          <a href="{{ $item->publicUrl() }}" class="[word-break:break-word]  font-medium leading-none min-w-full not-italic relative shrink-0 text-[#ededea] text-[30px] tracking-[-0.6px] uppercase w-[min-content]">
             {{ $item->title }}
-          </p>
+          </a>
           <p class="[word-break:break-word]  font-normal leading-[normal] min-w-full not-italic relative shrink-0 text-[#c4c4be] text-[12px] tracking-[0.48px] uppercase w-[min-content]">
             {{ $item->description }}
           </p>
-          <div class="content-stretch flex gap-[10px] items-start overflow-clip relative shrink-0" data-section="Frame">
-            <a class="editorial-button {{ $item->slug === 'enchanted-christmas' ? 'editorial-primary' : '' }}" href="{{ $item->publicUrl() }}">[ {{ $item->slug === 'enchanted-christmas' ? 'Release & tickets' : 'Details' }} ]</a>
-            @if($item->slug === 'enchanted-christmas')
+          <div class="content-stretch flex flex-wrap gap-[10px] items-start overflow-clip relative shrink-0" data-section="Frame">
+            @if($item->primary_cta_url)
+              <a class="editorial-button {{ $item->slug === 'enchanted-christmas' ? 'editorial-primary' : '' }}" href="{{ $item->primary_cta_url }}" @if(str_starts_with($item->primary_cta_url, 'http')) target="_blank" rel="noopener" @endif @if($item->slug === 'enchanted-christmas' || str_contains($item->primary_cta_url, 't2u.asia/e/50852')) data-track="buy_tickets" @endif>[ Buy tickets ]</a>
+            @else
+              <a class="editorial-button" href="{{ $item->publicUrl() }}">[ Details ]</a>
+            @endif
+            @if(config('editorial.shop_enabled') && $item->slug === 'enchanted-christmas')
             <a class="border border-[#ededea] border-solid content-stretch cursor-pointer flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/shop"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Concert merch ]</span></a>
             @endif
           </div>
@@ -63,6 +69,7 @@
       <button type="button" class="editorial-filter" data-filter="All" data-filter-kind="concert" aria-pressed="true">All</button>
       <button type="button" class="editorial-filter" data-filter="Production" data-filter-kind="concert" aria-pressed="false">Productions</button>
       <button type="button" class="editorial-filter" data-filter="Community" data-filter-kind="concert" aria-pressed="false">Community</button>
+      <button type="button" class="editorial-filter" data-filter="Client events" data-filter-kind="concert" aria-pressed="false">Client events</button>
       <button type="button" class="editorial-filter" data-filter="Festival" data-filter-kind="concert" aria-pressed="false">Festivals</button>
       <button type="button" class="editorial-filter" data-filter="Exchange" data-filter-kind="concert" aria-pressed="false">Exchange</button>
     </div>

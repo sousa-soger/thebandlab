@@ -21,44 +21,78 @@ body.editorial-site, .editorial-footer {
     font-family: Inter, Arial, sans-serif;
 }
 
-/* Public forms share this native select style. Its colors can be overridden by a form or section. */
-main select:not([multiple]):not([size]) {
+/* Public forms share the /programmes#join select style across the entire site. */
+:is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) {
     appearance: none;
     color-scheme: dark;
     display: block;
     width: 100%;
     min-height: 48px;
-    border: 1px solid var(--select-border, #4a4a46);
+    border: 1px solid var(--select-border, #999);
     border-radius: 0;
     padding: 12px 40px 12px 14px;
-    color: var(--select-text, #ededea);
-    background: var(--select-background, #161615) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m3 5 4 4 4-4' fill='none' stroke='%23ededea' stroke-width='1.5'/%3E%3C/svg%3E") right 14px center / 14px no-repeat;
+    color: var(--select-text, #f5f5f5);
+    background: var(--select-background, #151515) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m3 5 4 4 4-4' fill='none' stroke='%23ededea' stroke-width='1.5'/%3E%3C/svg%3E") right 14px center / 14px no-repeat;
     font: inherit;
     letter-spacing: normal;
     text-transform: none;
 }
 
-main select:not([multiple]):not([size]) option {
-    background: var(--select-background, #161615);
-    color: var(--select-text, #ededea);
+:is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) option {
+    background: var(--select-background, #151515);
+    color: var(--select-text, #f5f5f5);
 }
 
-main select:not([multiple]):not([size]):focus-visible {
-    outline: 2px solid var(--select-focus, #c9ae82);
+:is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]):focus-visible {
+    outline: 2px solid var(--select-focus, #fff);
     outline-offset: 2px;
 }
 
-main select:not([multiple]):not([size]):disabled { opacity: .55; }
+:is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]):disabled { opacity: .55; }
 
 @media (forced-colors: active) {
-    main select:not([multiple]):not([size]) { appearance: auto; background-image: none; }
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) { appearance: auto; background-image: none; }
 }
 
 .editorial-footer { font-size: 1rem; line-height: 1.55; }
 :is(.editorial-site, .editorial-footer) .type-montserrat { font-family: Montserrat, Arial, sans-serif; }
 :is(.editorial-site, .editorial-footer) [style*="background-image:"] { background-size: cover; background-position: center; background-repeat: no-repeat; }
 :is(.editorial-site, .editorial-footer) a:hover { text-decoration: underline; text-underline-offset: .25em; }
-.editorial-site [data-section="Nav"], .editorial-site [data-section="Actions"] { flex-wrap: wrap; }
+.editorial-site [data-section="Nav"], .editorial-site [data-section="Actions"] { flex-wrap: nowrap; }
+.site-header { padding-inline: var(--editorial-inset); }
+.site-nav-support { display: none; }
+.site-menu-toggle {
+    display: none;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #4a4a46;
+    color: #ededea;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+@media (max-width: 1100px) {
+    .site-header [data-section="Nav"] { gap: 14px; font-size: 11px; letter-spacing: .08em; }
+    .site-header [data-section="Header"] { gap: 12px; }
+}
+@media (max-width: 900px) {
+    .site-header { flex-wrap: wrap; }
+    .site-menu-toggle { display: inline-flex; align-items: center; }
+    .site-action-support { display: none; }
+    .site-nav {
+        display: none !important;
+        width: 100%;
+        order: 3;
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        padding-top: 12px;
+        border-top: 1px solid #262624;
+    }
+    .site-nav.is-open { display: flex !important; }
+    .site-nav-support { display: block; }
+}
 .editorial-site [id] { scroll-margin-top: 16px; }
 .editorial-intro, .editorial-block, .editorial-commerce, .editorial-errors { padding-inline: var(--editorial-inset); }
 .editorial-intro { padding-block: clamp(64px, 7vw, 100px); background: radial-gradient(ellipse at 75% 35%, #414844, #0b0b0b 72%); }
@@ -345,8 +379,6 @@ main select:not([multiple]):not([size]):disabled { opacity: .55; }
     .editorial-site [data-section="Upcoming"] > [data-section="Frame"] { flex-wrap: wrap; }
     .editorial-site [data-section="Upcoming"] > [data-section="Frame"] > :last-child { flex-basis: 100%; }
     .editorial-desktop-break { display: none; }
-    .editorial-site header { flex-wrap: wrap; gap: 12px 20px; }
-    .editorial-site header nav { width: 100%; order: 2; gap: 10px 18px; }
     .editorial-site [data-section="Actions"] { gap: 10px; }
     .editorial-site [data-section="Hero"] .flex:not(.flex-col) { flex-wrap: wrap; max-width: 100%; }
     .editorial-site [data-section="Hero"] > .flex > [class*="flex-[1_0_0]"] { flex-basis: 100%; }
@@ -385,7 +417,6 @@ main select:not([multiple]):not([size]):disabled { opacity: .55; }
         font-size: 10.5vw;
         letter-spacing: normal;
     }
-    .editorial-site header nav { gap: 10px 12px; font-size: 11px; letter-spacing: .08em; }
     .editorial-commerce-grid { grid-template-columns: 1fr; }
     .editorial-feature, .editorial-reading, .editorial-contact, .editorial-checkout-details { grid-template-columns: 1fr; }
     .editorial-cards, .editorial-cards.editorial-two, .editorial-cards.editorial-four { grid-template-columns: 1fr; }
@@ -400,4 +431,66 @@ main select:not([multiple]):not([size]):disabled { opacity: .55; }
     body.editorial-site main [class*="whitespace-nowrap"], .editorial-footer [data-section="Legal"] p { white-space: normal; }
     body.editorial-site [class*="h-[520px]"] { height: auto; min-height: 220px; }
     .editorial-site [data-section="Shop bar"] [data-section="Frame"] { gap: 12px; }
+}
+
+.field:has(> [data-preferred-lab]) > span,
+.field:has(> select) > span {
+    color: #eee;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]),
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size])::picker(select) {
+        appearance: base-select;
+    }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-image: none;
+        padding-inline: 14px;
+    }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size])::picker-icon {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border: solid currentColor;
+        border-width: 0 1.5px 1.5px 0;
+        transform: rotate(45deg);
+    }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]):open::picker-icon { transform: rotate(225deg); }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size])::picker(select) {
+        margin-block: 5px;
+        padding: 3px 0;
+        border: 1px solid #666;
+        border-radius: 4px;
+        background: #151515;
+    }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) option {
+        display: flex;
+        align-items: center;
+        min-height: 42px;
+        padding: 8px 14px;
+        font: inherit;
+    }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) option:checked {
+        background: #f5f5f5;
+        color: #111;
+    }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) option:is(:hover, :focus-visible) {
+        outline: 1px solid currentColor;
+        outline-offset: -1px;
+    }
+
+    :is(main, .editorial-site, .editorial-footer) select:not([multiple]):not([size]) option::checkmark {
+        order: 1;
+        margin-inline-start: auto;
+    }
 }

@@ -13,7 +13,7 @@
         {{ $section['copy'][3]['text'] ?? '' }}
       </p>
     </div>
-    @include('site.editorial.photo', ['image' => $section['image'] ?? null, 'imageAlt' => $section['alt'] ?? null, 'slot' => 'acg-concert-stadium-wide-shot-lights-and-crowd', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[360px] items-start justify-end p-[14px] relative shrink-0 w-[460px]", 'caption' =>"Photo · stadium wide shot, lights and crowd (profile p.17)"])
+    @include('site.editorial.photo', ['eager' => true, 'image' => $section['image'] ?? null, 'imageAlt' => $section['alt'] ?? null, 'slot' => 'acg-concert-stadium-wide-shot-lights-and-crowd', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[360px] items-start justify-end p-[14px] relative shrink-0 w-[460px]", 'caption' =>"Photo · stadium wide shot, lights and crowd (profile p.17)"])
   </div>
 </div>
 @endif
@@ -62,9 +62,9 @@
       <p class=" font-normal leading-[normal] relative shrink-0 text-[#a98b5d] text-[12px] tracking-[0.12px] whitespace-nowrap">
         {{ $section['copy'][0]['text'] ?? '' }}
       </p>
-      <p class=" font-medium leading-[1.15] min-w-full relative shrink-0 text-[#ededea] text-[22px] tracking-[0.44px] w-[min-content]">
+      <h2 class=" font-medium leading-[1.15] min-w-full relative shrink-0 text-[#ededea] text-[22px] tracking-[0.44px] w-[min-content]">
         {{ $section['copy'][1]['text'] ?? '' }}
-      </p>
+      </h2>
     </div>
     <div class="content-stretch flex flex-[1_0_0] flex-col  font-normal gap-[18px] items-start leading-[1.6] min-w-px overflow-clip relative text-[#d2d2cd] text-[17px]" data-section="Frame">
       <p class="relative shrink-0 w-full">
@@ -79,6 +79,7 @@
 @endif
 @if(($section['layout'] ?? '') === 'acg-concert-3')
 <div class="content-stretch flex flex-col gap-[16px] items-start overflow-clip pb-[110px] px-[80px] relative shrink-0 w-full" data-section="Photos">
+  <h2 class="sr-only">Concert photos</h2>
   @if(!empty($section['photos']))
     @include('site.editorial.gallery-photos')
   @else
@@ -101,9 +102,9 @@
       <p class=" font-normal leading-[normal] relative shrink-0 text-[#a98b5d] text-[12px] tracking-[0.12px] whitespace-nowrap">
         {{ $section['copy'][0]['text'] ?? '' }}
       </p>
-      <p class=" font-medium leading-[1.15] min-w-full relative shrink-0 text-[#ededea] text-[22px] tracking-[0.44px] w-[min-content]">
+      <h2 class=" font-medium leading-[1.15] min-w-full relative shrink-0 text-[#ededea] text-[22px] tracking-[0.44px] w-[min-content]">
         {{ $section['copy'][1]['text'] ?? '' }}
-      </p>
+      </h2>
     </div>
     <div class="border-[#33332f] border-solid border-t content-stretch flex flex-[1_0_0] flex-col items-start min-w-px overflow-clip relative" data-section="Frame">
       <div class="[word-break:break-word] content-stretch flex gap-[20px] items-start leading-[normal] not-italic overflow-clip relative shrink-0 uppercase w-full" data-section="Frame">
@@ -148,6 +149,8 @@
 @if(($section['layout'] ?? '') === 'acg-concert-5')
 <div class="content-stretch flex flex-col items-start overflow-clip pb-[120px] pt-[100px] px-[80px] relative shrink-0 w-full" data-section="Next steps">
   <div class="[word-break:break-word] content-stretch flex gap-[20px] items-start not-italic overflow-clip relative shrink-0 uppercase w-full" data-section="Frame">
+    @php($firstNextStepUrl = $section['links'][0]['url'] ?? '/shop')
+    @if(config('editorial.shop_enabled') || !str_starts_with($firstNextStepUrl, '/shop'))
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[10px] items-start min-h-[160px] min-w-px overflow-clip p-[28px] relative" data-section="Frame">
       <p class=" font-normal leading-[normal] relative shrink-0 text-[#c9ae82] text-[11px] tracking-[1.32px] whitespace-nowrap">
         {{ $section['copy'][0]['text'] ?? '' }}
@@ -155,10 +158,11 @@
       <p class=" font-medium leading-[1.05] min-w-full relative shrink-0 text-[#ededea] text-[26px] tracking-[-0.39px] w-[min-content]">
         {{ $section['copy'][1]['text'] ?? '' }}
       </p>
-      <a class="block cursor-pointer  font-normal leading-[0] relative shrink-0 text-[#ededea] text-[12px] tracking-[1.2px] whitespace-nowrap" href="{{ $section['links'][0]['url'] ?? '/shop' }}">
+      <a class="block cursor-pointer  font-normal leading-[0] relative shrink-0 text-[#ededea] text-[12px] tracking-[1.2px] whitespace-nowrap" href="{{ $firstNextStepUrl }}">
         <p class="leading-[normal]">{{ $section['copy'][2]['text'] ?? '' }}</p>
       </a>
     </div>
+    @endif
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col gap-[10px] items-start min-h-[160px] min-w-px overflow-clip p-[28px] relative" data-section="Frame">
       <p class=" font-normal leading-[normal] relative shrink-0 text-[#c9ae82] text-[11px] tracking-[1.32px] whitespace-nowrap">
         {{ $section['copy'][3]['text'] ?? '' }}

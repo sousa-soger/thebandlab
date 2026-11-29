@@ -53,7 +53,7 @@ class PublicSiteTest extends TestCase
             '/faqs', '/newsletter', '/media', '/donate', '/donation-form', '/events',
             '/performances/tapang-club', '/performances/tiny-fest', '/performances/gembiria',
             '/performances/christmas-for-good', '/performances/sspca', '/performances/sifma-6',
-            '/performances/sibocfest-2026', '/join-our-band', '/v2', '/v2/about',
+            '/performances/sibocfest-2026', '/v2', '/v2/about',
             '/v2/performances/acg-concert',
         ] as $path) {
             $this->get($path)->assertNotFound()->assertSee('This page is not in the score.');
@@ -158,5 +158,134 @@ class PublicSiteTest extends TestCase
     {
         $this->get('/admin/profile')->assertRedirect('/admin/login');
         $this->get('/admin/multi-factor-authentication/set-up')->assertRedirect('/admin/login');
+    }
+
+    public function test_p1_home_has_no_noindex_hides_shop_and_toggles_christmas_callout_by_date(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-10 12:00:00');
+        try {
+            $this->get('/')
+                ->assertOk()
+                ->assertDontSee('noindex')
+                ->assertDontSee('[Year]')
+                ->assertSee('2025')
+                ->assertSee('An Enchanted Christmas')
+                ->assertSee('From RM98')
+                ->assertSee('https://t2u.asia/e/50852')
+                ->assertSee('https://t2u.asia/e/52940')
+                ->assertDontSee('/shop', false);
+
+            \Illuminate\Support\Carbon::setTestNow('2026-12-19 00:00:01');
+            $this->get('/')->assertOk()->assertDontSee('hero-christmas');
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+        }
+    }
+
+    public function test_p1_hidden_shop_is_noindexed_and_christmas_ticket_buttons_are_prominent(): void
+    {
+        $this->get('/shop')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+        $this->get('/shop/cart')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+        $this->get('/policies')->assertOk()->assertDontSee('Shipping &amp; returns', false);
+
+        $this->get('/performances/enchanted-christmas')
+            ->assertOk()
+            ->assertSee('https://t2u.asia/e/50852')
+            ->assertSee('https://t2u.asia/e/52940')
+            ->assertSee('From RM98');
+
+        $this->get('/concerts')
+            ->assertOk()
+            ->assertSee('Buy tickets')
+            ->assertSee('https://t2u.asia/e/50852')
+            ->assertDontSee('Concert merch');
+    }
+
+    public function test_p1_six_homepage_stub_urls_redirect_with_301(): void
+    {
+        foreach ([
+            '/performances/waterfront-spectacular' => '/performances/waterfront-spectacular-2025',
+            '/performances/corporate-gala' => '/performances/besarawak-20th-anniversary-gala-2026',
+            '/performances/string-quartet' => '/performances/bridgerton-string-quartet-recital-2025',
+            '/performances/weekly-rehearsal' => '/programmes',
+            '/performances/sarawak-japan-exchange' => '/performances/sarawak-japan-exchange-2025',
+            '/performances/christmas-concert' => '/performances/a-wicked-christmas-2025',
+        ] as $source => $destination) {
+            $this->get($source)->assertStatus(301)->assertRedirect($destination);
+        }
+    }
+
+    public function test_p2_seo_meta_canonical_og_and_json_ld_on_pages_and_performances(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<title>The Band Lab | Live Orchestra &amp; Band for Events, Kuching</title>', false)
+            ->assertSee('<link rel="canonical" href="https://thebandlab.com/">', false)
+            ->assertSee('<meta property="og:title"', false)
+            ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
+            ->assertSee('Persatuan Wind Orkestra Kuching')
+            ->assertSee('The Band Lab Kuching')
+            ->assertSee('BreadcrumbList')
+            ->assertSee('[ Book us ]')
+            ->assertDontSee('<span class="orbit-surface"><img', false);
+
+        $this->get('/home')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="https://thebandlab.com/">', false);
+
+        $this->get('/performances/enchanted-christmas')
+            ->assertOk()
+            ->assertSee('TheaterEvent')
+            ->assertSee('Interhill Place No. 1A')
+            ->assertSee('"price":"238"', false);
+
+        $this->get('/performances/sifma-7')
+            ->assertOk()
+            ->assertSee('MusicEvent')
+            ->assertSee('2026-12-05')
+            ->assertSee('2026-12-06')
+            ->assertSee('https://sifma.com.my')
+            ->assertDontSee('"offers"', false)
+            ->assertDontSee('isAccessibleForFree');
+
+        $this->get('/performances/waterfront-spectacular-2025')
+            ->assertOk()
+            ->assertSee('MusicEvent')
+            ->assertSee('Kuching Waterfront')
+            ->assertSee('isAccessibleForFree');
+    }
+
+    public function test_p2_sitemap_robots_llms_and_legacy_redirects(): void
+    {
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('https://thebandlab.com/')
+            ->assertSee('https://thebandlab.com/sibocfest')
+            ->assertSee('https://thebandlab.com/performances/enchanted-christmas')
+            ->assertDontSee('https://thebandlab.com/shop')
+            ->assertDontSee('/performances/sibocfest-2026');
+
+        $this->get('/join-our-band')->assertStatus(301)->assertRedirect('/programmes');
+        $this->assertStringContainsString('Sitemap: https://thebandlab.com/sitemap.xml', file_get_contents(public_path('robots.txt')));
+        $this->assertFileExists(public_path('llms.txt'));
+    }
+
+    public function test_p2_ux_fixes_header_concerts_footer_and_acg_headings(): void
+    {
+        $this->get('/performances/acg-concert')->assertOk()->assertSee('<h2', false);
+        $this->get('/concerts')->assertOk()->assertSee('data-filter="Client events"', false);
+        $this->get('/book-us')
+            ->assertOk()
+            ->assertSee('data-book-package="The Orchestra"', false)
+            ->assertSee('Email me the planner');
+        $this->get('/programmes')
+            ->assertOk()
+            ->assertSee('Paid performer')
+            ->assertSee('data-application-type="paid_performer"', false);
+        $this->get('/contact')
+            ->assertOk()
+            ->assertSee('Message us on WhatsApp for alerts')
+            ->assertDontSee('data-whatsapp-number', false);
     }
 }

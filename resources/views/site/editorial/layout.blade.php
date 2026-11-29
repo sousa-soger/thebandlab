@@ -3,9 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }} | The Band Lab</title>
+    @include('site.partials.seo')
     @include('site.editorial.footer-styles')
     @if(in_array($screen, ['item','product'], true))<link rel="stylesheet" href="{{ asset('assets/v2/item.css') }}">@endif
+    @include('site.partials.analytics')
     @livewireStyles
 </head>
 <body class="editorial-site">

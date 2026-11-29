@@ -1,17 +1,44 @@
 const checkout = document.querySelector('[data-checkout]');
 
+const menuToggle = document.querySelector('[data-menu-toggle]');
+const siteNav = document.getElementById('site-nav');
+menuToggle?.addEventListener('click', () => {
+    const open = siteNav?.classList.toggle('is-open');
+    menuToggle.setAttribute('aria-expanded', String(Boolean(open)));
+});
+
 document.addEventListener('click', (event) => {
+    const packageLink = event.target.closest('[data-book-package]');
+    if (packageLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        const select = document.querySelector('#enquiry [data-booking-package]');
+        if (select) {
+            select.value = packageLink.dataset.bookPackage || '';
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
+    const typeLink = event.target.closest('[data-application-type]');
+    if (typeLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        const radio = document.querySelector(`#join input[name="applicationType"][value="${typeLink.dataset.applicationType}"], #join input[type="radio"][value="${typeLink.dataset.applicationType}"]`);
+        if (radio && !radio.checked) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
     const link = event.target.closest('[data-join-lab]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
     const select = document.querySelector('#join [data-preferred-lab]');
     if (!select) return;
 
-    const option = Array.from(select.options).find((entry) => entry.dataset.labCode === link.dataset.joinLab);
-    if (!option || select.value === option.value) return;
-
-    select.value = option.value;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const code = link.dataset.joinLab || '';
+    const option = code ? Array.from(select.options).find((entry) => entry.dataset.labCode === code) : null;
+    const nextValue = option ? option.value : '';
+    if (select.value !== nextValue) {
+        select.value = nextValue;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 });
 
 for (const control of document.querySelectorAll('[data-quantity]')) {
@@ -88,3 +115,30 @@ if (policyPanels.length) {
     selectPolicy();
     window.addEventListener('hashchange', selectPolicy);
 }
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+
+    const track = link.dataset.track;
+    const href = link.getAttribute('href') || '';
+
+    if (track === 'buy_tickets' || href.includes('t2u.asia/e/50852')) {
+        window.tblTrack?.('buy_tickets', { href });
+    } else if (track === 'gift_a_seat' || href.includes('t2u.asia/e/52940')) {
+        window.tblTrack?.('gift_a_seat', { href });
+    } else if (href.includes('wa.me/')) {
+        window.tblTrack?.('whatsapp_click', { href });
+    }
+});
+
+whatsappAlerts?.addEventListener('submit', () => {
+    window.tblTrack?.('whatsapp_click', { source: 'footer_alerts' });
+});
+
+window.addEventListener('tbl-form-submitted', (event) => {
+    const form = event.detail?.form;
+    if (form) {
+        window.tblTrack?.('form_submit_' + form, { form });
+    }
+});

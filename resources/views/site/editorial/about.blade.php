@@ -4,13 +4,13 @@
         <h1>Sarawak’s award-<br class="editorial-desktop-break">winning music<br class="editorial-desktop-break"> organisation.</h1>
         <p class="editorial-lede">We perform at corporate, state and private events, produce large-scale concerts rooted in Sarawak’s identity, and give Sarawakians a place to keep playing and make an impact with music.</p>
     </div>
-    @include('site.editorial.photo', ['slot' => 'about-ensemble', 'classes' => 'editorial-photo relative', 'caption' => 'Photo · Full ensemble group shot at SIBOCFest finale'])
+    @include('site.editorial.photo', ['eager' => true, 'slot' => 'about-ensemble', 'classes' => 'editorial-photo relative', 'caption' => 'Photo · Full ensemble group shot at SIBOCFest finale'])
 </section>
 <section class="editorial-block editorial-reading">
     <h2 class="editorial-section-label"><span class="square-pair editorial-gold" aria-hidden="true"></span> Why we exist.</h2>
     <div>
         <p class="editorial-statement">When our founder was learning piano and violin, Kuching had no orchestra to watch. <span>And the people who learned instruments, or played in school band, stopped after graduating. There was nowhere to play together.</span></p>
-        <p>So we built the place. The Band Lab brings musicians back into a community where they keep playing for life, at a high standard, and where music can become a real career in Sarawak. 180+ musicians have played with us since 2019, and our performances have reached 6.5 million viewers.</p>
+        <p>So we built the place. The Band Lab brings musicians back into a community where they keep playing for life, at a high standard, and where music can become a real career in Sarawak. 180+ musicians have played with us since 2018, and our performances have reached 6.5 million viewers.</p>
     </div>
 </section>
 <section class="editorial-block editorial-reading editorial-warm">
@@ -24,11 +24,12 @@
 <section class="editorial-block">
     <p class="editorial-small editorial-gold">■ Our impact</p>
     <dl class="editorial-metrics">
-        @foreach(['6.5M+' => 'Total viewership', 'RM3.2M+' => 'Invested in productions', '180+' => 'Musicians since 2018', '100+' => 'Partners', '40+' => 'Outreach projects', '30+' => 'Groups impacted', '10+' => 'Cities impacted', '9' => 'Awards'] as $value => $label)
+        @foreach(['6.5M+' => 'Total viewership', 'RM3.2M+' => 'Invested in productions', '180+' => 'Musicians since 2018', '100+' => 'Partners', '40+' => 'Outreach projects', '30+' => 'Groups impacted', '10+' => 'Cities impacted', '9' => 'Awards at miwFEST 2023'] as $value => $label)
             <div><dd>{{ $value }}</dd><dt>{{ $label }}</dt></div>
         @endforeach
     </dl>
     <h2 class="editorial-divisions-heading"><span class="square-pair editorial-gold" aria-hidden="true"></span> Four divisions. One band.</h2>
+    <p class="editorial-lede">The Band Lab, The Strings Lab, The Voice Lab and The Band Lab Japan.</p>
     <div class="editorial-cards editorial-four editorial-divisions">
         @foreach(['The Band Lab' => 'Woodwind · Brass · Percussion', 'The Strings Lab' => 'Violin · Viola · Cello · Double bass', 'The Voice Lab' => 'All voices · Vocal percussion', 'The Band Lab Japan' => 'Our international branch, based in Tokyo'] as $lab => $role)
             <article><h3>{{ $lab }}</h3><p>{{ $role }}</p><a class="editorial-small" href="{{ route($loop->last ? 'editorial.the-band-lab-japan' : 'editorial.programmes') }}">{{ $loop->last ? '[ Meet The Band Lab Japan ]' : '[ Programmes ]' }}</a></article>
@@ -45,7 +46,7 @@
             <div><dt>2025</dt><dd>JCIM Malaysia Sustainable Development Award · Top 30 finalist</dd></div>
             <div><dt>2025</dt><dd>Johan Anugerah Pembangunan Seni Negeri Sarawak · Finalist</dd></div>
             <div><dt>2024</dt><dd>5th Sarawak Hornbill Tourism Awards · Top 3 finalist</dd></div>
-            <div><dt>2023</dt><dd>MWFest · Four gold, one silver</dd></div>
+            <div><dt>2023</dt><dd>miwFEST · Four gold, one silver, four category titles (2023)</dd></div>
             <div><dt>2021</dt><dd>Malaysia International Virtual Band Championships · Overall champion, percussion ensemble</dd></div>
             <div><dt>2019</dt><dd>Malaysian Wind Music Prize (Ensemble) · Kuching Concert Band Festival gold</dd></div>
         </dl>

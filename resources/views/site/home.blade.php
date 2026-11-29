@@ -3,28 +3,19 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex">
-    <title>The Band Lab</title>
+    @include('site.partials.seo', ['seoScreen' => 'home'])
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;display=swap">
     @include('site.editorial.footer-styles')
     <link rel="stylesheet" href="{{ asset('assets/v2/hero.css') }}?v={{ substr(hash_file('sha256', public_path('assets/v2/hero.css')), 0, 16) }}-2">
+    @include('site.partials.analytics')
     @livewireStyles
 </head>
 
-<body class="home-site">
+@php($homePage = \App\Models\SitePage::forSlug('home')?->content ?? [])
+<body class="home-site editorial-site">
+    @include('site.editorial.header')
     <main id="top">
         <div class="hero">
-            <header class="hero-header">
-                <span class="wordmark">THE BAND LAB</span>
-                <nav aria-label="Main navigation">
-                    <a href="{{ route('editorial.book-us') }}">Book Us</a>
-                    <a href="{{ route('editorial.programmes') }}">Programmes</a>
-                    <a href="{{ route('editorial.concerts') }}">Concerts</a>
-                    <a href="{{ route('shop.index') }}">Shop</a>
-                    <a href="{{ route('editorial.about') }}">About</a>
-                    <a href="{{ route('editorial.support-us') }}">Support Us</a>
-                </nav>
-            </header>
 
             <div class="hero-main">
                 <div class="ribbon-mask">
@@ -37,31 +28,41 @@
                         biggest events.<br>
                         And we keep<br>
                         Sarawak playing.</h1>
-                    <p class="hero-description">Book us for galas, state functions, launches and weddings, from a solo musician to a 65-piece orchestra. Or join our wind band, string and choir programmes, alongside 180+ members aged 12 to 70+.</p>
+                    <p class="hero-description">Book us for galas, state functions, launches and weddings, from a solo musician to a 65-piece orchestra. Or join our wind band, string and choir programmes, alongside 180+ musicians since 2018, aged 12 to 70+.</p>
                     <div class="hero-actions">
                         <a class="action action-primary" href="{{ route('editorial.book-us') }}">[ Book a Performance ]</a>
                         <a class="action action-outline" href="{{ route('editorial.programmes') }}">[ Join a Programme ]</a>
-                        <a class="action" href="{{ route('editorial.concerts') }}">[ Upcoming Concerts ]</a>
+                        <a class="action action-outline" href="{{ route('editorial.concerts') }}">[ Upcoming Concerts ]</a>
                     </div>
+                    @if(now('Asia/Kuching')->lte('2026-12-18 23:59:59'))
+                        <div class="hero-christmas" aria-label="Featured upcoming concert">
+                            <p class="hero-christmas-meta">18 Dec 2026 · Pullman Kuching · From RM98</p>
+                            <p class="hero-christmas-title"><a href="/performances/enchanted-christmas">An Enchanted Christmas</a></p>
+                            <div class="hero-christmas-actions">
+                                <a class="action action-primary" href="https://t2u.asia/e/50852" target="_blank" rel="noopener" data-track="buy_tickets">[ Buy tickets ]</a>
+                                <a class="action action-outline" href="https://t2u.asia/e/52940" target="_blank" rel="noopener" data-track="gift_a_seat">[ Gift a seat to a child ]</a>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="hero-art">
                     <div class="scene">
                         <div class="hero-portrait-mask">
                             <div class="hero-portrait">
-                                <img src="{{ asset('assets/v2/hero-violinist.png') }}" width="1024" height="1641" alt="Violinist mid-performance">
+                                <img src="{{ asset('assets/v2/hero-violinist.png') }}" width="1024" height="1641" alt="Violinist mid-performance" loading="eager" fetchpriority="high">
                             </div>
                         </div>
                         <div class="orbit-tilt" aria-hidden="true">
                             <div class="orbit">
                                 @for ($tile = 0; $tile < 12; $tile++)
-                                    <div id="placement-orbit-{{ $tile + 1 }}" class="orbit-tile" style="--angle: {{ $tile * 30 }}deg">
-                                        @php($orbitImage = $siteImages->get('orbit-'.($tile + 1))?->image)
-                                        @php($orbitUrl = asset($orbitImage ? 'storage/'.$orbitImage : 'assets/v2/orbit-tile.png'))
+                                    @php($orbitImage = $siteImages->get('orbit-'.($tile + 1))?->image)
+                                    @php($orbitUrl = $orbitImage ? \App\Support\ResponsiveImage::publicVariantUrl($orbitImage, 400) : asset('assets/v2/orbit-tile.png'))
+                                    <div id="placement-orbit-{{ $tile + 1 }}" class="orbit-tile" style="--angle: {{ $tile * 30 }}deg; --orbit-img: url('{{ $orbitUrl }}')">
                                         @for ($slice = 0; $slice < 12; $slice++)
                                             <span class="orbit-slice" style="--slice: {{ $slice }}">
-                                                <span class="orbit-surface"><img src="{{ $orbitUrl }}" alt=""></span>
-                                                <span class="orbit-surface orbit-surface-back"><img src="{{ $orbitUrl }}" alt=""></span>
+                                                <span class="orbit-surface"></span>
+                                                <span class="orbit-surface orbit-surface-back"></span>
                                             </span>
                                         @endfor
                                     </div>
@@ -92,23 +93,19 @@
                 <span class="about-rule" aria-hidden="true">:</span>
             </div>
 
+            @php($homeStats = $homePage['stats'] ?? [
+                ['label' => 'Viewers', 'value' => '6.5M+'],
+                ['label' => 'Members', 'value' => '180+'],
+                ['label' => 'Partner organisations', 'value' => '100+'],
+                ['label' => 'Musicians on stage, at our largest', 'value' => '65'],
+            ])
             <dl class="about-stats">
-                <div>
-                    <dt>Viewers</dt>
-                    <dd>6.5M+</dd>
-                </div>
-                <div>
-                    <dt>Members</dt>
-                    <dd>180+</dd>
-                </div>
-                <div>
-                    <dt>Partner organisations</dt>
-                    <dd>100+</dd>
-                </div>
-                <div>
-                    <dt>Musicians on stage, at our largest</dt>
-                    <dd>65</dd>
-                </div>
+                @foreach($homeStats as $stat)
+                    <div>
+                        <dt>{{ $stat['label'] ?? '' }}</dt>
+                        <dd>{{ $stat['value'] ?? '' }}</dd>
+                    </div>
+                @endforeach
             </dl>
         </section>
 
@@ -121,7 +118,7 @@
                 </div>
                 <div style="padding: 32px 28px 36px; display: flex; flex-direction: column; gap: 22px">
                   <h2 style="margin: 0; font-weight: 500; font-size: 36px; line-height: 1.02; letter-spacing: -0.02em">Live music, from a solo musician to a 65-piece orchestra.</h2>
-                  <p style="margin: 0; font-size: 13px; letter-spacing: 0.04em; color: #C4C4BE; max-width: 460px">Music arranged for your event. One team handles the musicians, repertoire and sound.</p>
+                  <p class="home-body-copy" style="margin: 0; font-size: 13px; color: #C4C4BE; max-width: 460px">Music arranged for your event. One team handles the musicians, repertoire and sound.</p>
                   <div style="display: flex; flex-direction: column; border-top: 1px solid #262624; font-size: 12px; letter-spacing: 0.08em">
                     <div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #262624"><span>Solo &amp; duo</span><span style="color: #A9A9A3">Receptions, ceremonies</span></div>
                     <div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #262624"><span>Live band</span><span style="color: #A9A9A3">Trio to 6-piece, with vocalist</span></div>
@@ -140,18 +137,29 @@
                 </div>
                 <div style="padding: 32px 28px 36px; display: flex; flex-direction: column; gap: 22px">
                   <h2 style="margin: 0; font-weight: 500; font-size: 36px; line-height: 1.02; letter-spacing: -0.02em">Keep playing, at any age.</h2>
-                  <p style="margin: 0; font-size: 13px; letter-spacing: 0.04em; color: #C4C4BE; max-width: 460px">Played in school band, or learned an instrument and stopped? Join students, teachers, engineers, doctors and artists who rehearse every week and perform on real stages.</p>
+                  <p class="home-body-copy" style="margin: 0; font-size: 13px; color: #C4C4BE; max-width: 460px">Played in school band, or learned an instrument and stopped? Join students, teachers, engineers, doctors and artists who rehearse every week and perform on real stages.</p>
                   <div style="display: flex; flex-direction: column; border-top: 1px solid #262624; font-size: 12px; letter-spacing: 0.08em">
                     <div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #262624"><span>The Band Lab</span><span style="color: #A9A9A3">Woodwind, brass, percussion</span></div>
                     <div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #262624"><span>The Strings Lab</span><span style="color: #A9A9A3">Violin, viola, cello, bass</span></div>
                     <div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #262624"><span>The Voice Lab</span><span style="color: #A9A9A3">Choir, vocal ensemble</span></div>
                   </div>
-                  <p style="margin: 0; font-size: 12px; letter-spacing: 0.08em; color: #A9A9A3"><span style="color: #C9AE82">No instrument?</span> Over 90% of our members play on ours.</p>
+                  <p class="home-body-copy" style="margin: 0; font-size: 12px; color: #A9A9A3"><span style="color: #C9AE82">No instrument?</span> Over 90% of our members play on ours.</p>
                   <a href="{{ route('editorial.programmes') }}" style="align-self: flex-start; border: 1px solid #EDEDEA; color: #EDEDEA; text-decoration: none; font-weight: 600; font-size: 12px; letter-spacing: 0.1em; padding: 14px 20px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">[ Join a programme ]</a>
                 </div>
               </article>
             </section>
 
+            @php($recentRows = $homePage['recent_performances'] ?? [
+                ['performance' => 'The ACG Concert', 'client' => 'Own production', 'lineup' => '60-piece orchestra + 50-voice choir', 'year' => '2026'],
+                ['performance' => 'SIBOCFest finale', 'client' => 'Own festival', 'lineup' => 'Nearly 300 performers', 'year' => '2026'],
+                ['performance' => 'SHAREDA Nite', 'client' => 'SHAREDA', 'lineup' => 'String quartet + live band', 'year' => '2026'],
+                ['performance' => 'Majlis Makan Malam Bersama Komuniti', 'client' => 'Office of the Premier', 'lineup' => '6-piece live band', 'year' => '2025'],
+                ['performance' => '25th Anniversary Gala', 'client' => 'Swinburne', 'lineup' => '15-piece orchestra', 'year' => '2025'],
+                ['performance' => 'A Waterfront Spectacular', 'client' => 'Own production', 'lineup' => '65-piece orchestra', 'year' => '2025'],
+                ['performance' => 'Bridgerton String Quartet Recital', 'client' => 'Own production', 'lineup' => 'String quartet · 2 sold-out shows', 'year' => '2025'],
+                ['performance' => 'IDECS 2025', 'client' => 'State conference', 'lineup' => 'Live band', 'year' => '2025'],
+                ['performance' => 'An Anime Symphony', 'client' => 'Own production', 'lineup' => 'Full orchestra · Borneo’s first', 'year' => '2023'],
+            ])
             <section id="recent-performances" class="home-section home-list">
                 <div style="flex: 1 1 260px; min-width: 0">
                     <span class="square-pair" aria-hidden="true"></span>
@@ -168,60 +176,14 @@
                             </tr>
                         </thead>
                         <tbody style="color: #D2D2CD">
+                            @foreach($recentRows as $row)
                             <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">The ACG Concert</td>
-                                <td style="padding: 9px 12px">Own production</td>
-                                <td style="padding: 9px 12px">60-piece orchestra + 50-voice choir</td>
-                                <td style="padding: 9px 12px; text-align: right">2026</td>
+                                <td style="padding: 9px 12px">{{ $row['performance'] ?? '' }}</td>
+                                <td style="padding: 9px 12px">{{ $row['client'] ?? '' }}</td>
+                                <td style="padding: 9px 12px">{{ $row['lineup'] ?? '' }}</td>
+                                <td style="padding: 9px 12px; text-align: right">{{ $row['year'] ?? '' }}</td>
                             </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">SIBOCFest finale</td>
-                                <td style="padding: 9px 12px">Own festival</td>
-                                <td style="padding: 9px 12px">Nearly 300 performers</td>
-                                <td style="padding: 9px 12px; text-align: right">2026</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">SHAREDA Nite</td>
-                                <td style="padding: 9px 12px">SHAREDA</td>
-                                <td style="padding: 9px 12px">String quartet + live band</td>
-                                <td style="padding: 9px 12px; text-align: right">2026</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">Majlis Makan Malam Bersama Komuniti</td>
-                                <td style="padding: 9px 12px">Office of the Premier</td>
-                                <td style="padding: 9px 12px">6-piece live band</td>
-                                <td style="padding: 9px 12px; text-align: right">2025</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">25th Anniversary Gala</td>
-                                <td style="padding: 9px 12px">Swinburne</td>
-                                <td style="padding: 9px 12px">15-piece orchestra</td>
-                                <td style="padding: 9px 12px; text-align: right">[Year]</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">A Waterfront Spectacular</td>
-                                <td style="padding: 9px 12px">Own production</td>
-                                <td style="padding: 9px 12px">65-piece orchestra</td>
-                                <td style="padding: 9px 12px; text-align: right">2025</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">Bridgerton String Quartet Recital</td>
-                                <td style="padding: 9px 12px">Own production</td>
-                                <td style="padding: 9px 12px">String quartet · 2 sold-out shows</td>
-                                <td style="padding: 9px 12px; text-align: right">2025</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">IDECS 2025</td>
-                                <td style="padding: 9px 12px">State conference</td>
-                                <td style="padding: 9px 12px">Live band</td>
-                                <td style="padding: 9px 12px; text-align: right">2025</td>
-                            </tr>
-                            <tr style="border-bottom: 1px solid #262624">
-                                <td style="padding: 9px 12px">An Anime Symphony</td>
-                                <td style="padding: 9px 12px">Own production</td>
-                                <td style="padding: 9px 12px">Full orchestra · Borneo’s first</td>
-                                <td style="padding: 9px 12px; text-align: right">2023</td>
-                            </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -232,7 +194,12 @@
                     <a class="gallery-card" href="{{ $item->publicUrl() }}">
                         <span class="gallery-frame" aria-hidden="true" style="position: relative">
                             @if($item->image)
-                                <img src="{{ asset('storage/'.$item->image) }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+                                @php($dims = \App\Support\ResponsiveImage::dimensions($item->image))
+                                @php($srcset = \App\Support\ResponsiveImage::srcset($item->image))
+                                <img src="{{ \App\Support\ResponsiveImage::publicVariantUrl($item->image, 800) }}"
+                                     @if($srcset) srcset="{{ $srcset }}" sizes="(max-width: 767px) 46vw, 23vw" @endif
+                                     @if($dims['width']) width="{{ $dims['width'] }}" height="{{ $dims['height'] }}" @endif
+                                     alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
                             @else
                                 Photo
                             @endif
@@ -265,7 +232,7 @@
                 <div class="home-section home-support">
                   <h2 style="margin: 0; font-weight: 500; font-size: clamp(34px, 4.2vw, 60px); line-height: 1; letter-spacing: -0.025em">Help more Sarawakians keep playing.</h2>
                   <div style="min-width: 0; display: flex; flex-direction: column; gap: 20px">
-                    <p style="margin: 0; font-size: 13px; letter-spacing: 0.04em; color: #D2D2CD">Most of our instruments were donated and are 20 to 30 years old. Your support goes to repairing old and purchasing new instruments, so no one has to stop playing because they can’t afford one.</p>
+                    <p class="home-body-copy" style="margin: 0; font-size: 13px; color: #D2D2CD">Most of our instruments were donated and are 20 to 30 years old. Your support goes to repairing old and purchasing new instruments, so no one has to stop playing because they can’t afford one.</p>
                     <div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; letter-spacing: 0.1em">
                       <a href="{{ route('editorial.support-us') }}#give" style="background: #EDEDEA; color: #0B0B0B; text-decoration: none; font-weight: 600; padding: 15px 20px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">[ Donate ]</a>
                       <a href="{{ route('editorial.support-us') }}#partner" style="border: 1px solid #EDEDEA; text-decoration: none; font-weight: 600; padding: 14px 20px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">[ Partner with us ]</a>

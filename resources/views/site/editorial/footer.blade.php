@@ -1,5 +1,5 @@
 <footer id="contact" class="editorial-footer bg-[#0b0b0b] content-stretch flex flex-col items-start overflow-clip relative w-full" data-section="Footer">
-      <div class="editorial-ticker" data-section="Ticker">
+      <div class="editorial-ticker" data-section="Ticker" aria-hidden="true">
         @include('site.ribbon')
       </div>
       <div class="border-[#262624] border-b border-solid border-t content-stretch flex items-center justify-between overflow-clip px-[80px] py-[56px] relative shrink-0 w-full" style="background-image:url(&quot;data:image/svg+xml;utf8,&lt;svg viewBox='0 0 1440 218' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'&gt;&lt;rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/&gt;&lt;defs&gt;&lt;radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(86.747 0 0 30.278 1214.5 109)'&gt;&lt;stop stop-color='rgba(58,65,62,1)' offset='0'/&gt;&lt;stop stop-color='rgba(42,47,45,1)' offset='0.25'/&gt;&lt;stop stop-color='rgba(26,29,28,1)' offset='0.5'/&gt;&lt;stop stop-color='rgba(11,11,11,1)' offset='1'/&gt;&lt;/radialGradient&gt;&lt;/defs&gt;&lt;/svg&gt;&quot;)" data-section="Concert alerts" id="concert-alerts">
@@ -20,15 +20,7 @@
             <button type="button" class="editorial-filter" data-alert-channel="email" aria-pressed="false">Email</button>
           </div>
           <div data-alert-panel="whatsapp">
-            @if ($showWhatsAppNumber ?? false)
-              <form class="editorial-whatsapp-form" data-whatsapp-alert-form action="https://wa.me/60166924298">
-                <input type="tel" autocomplete="tel" aria-label="WhatsApp number" placeholder="WhatsApp number, e.g. 012-345 6789" data-whatsapp-number>
-                <input type="hidden" name="text" value="I'd like to receive The Band Lab concert alerts.">
-                <button class="editorial-button editorial-primary" type="submit">[ Get alerts ]</button>
-              </form>
-            @else
-            <a class="editorial-button editorial-primary" href="https://wa.me/60166924298?text=I%27d%20like%20to%20receive%20The%20Band%20Lab%20concert%20alerts.">[ Get alerts on WhatsApp ]</a>
-            @endif
+            <a class="editorial-button editorial-primary" href="https://wa.me/60166924298?text=I%27d%20like%20to%20receive%20The%20Band%20Lab%20concert%20alerts." target="_blank" rel="noopener">[ Message us on WhatsApp for alerts ]</a>
           </div>
           <div data-alert-panel="email" hidden><livewire:newsletter-form :editorial="true" /></div>
         </div>
@@ -66,9 +58,11 @@
             <a class="block cursor-pointer leading-[0] relative shrink-0 text-[#ededea]" href="/sibocfest">
               <p class="leading-[normal]">SIBOCFest</p>
             </a>
+            @if(config('editorial.shop_enabled'))
             <a class="block cursor-pointer leading-[0] relative shrink-0 text-[#ededea]" href="/shop">
               <p class="leading-[normal]">Shop</p>
             </a>
+            @endif
           </div>
           <div class="content-stretch flex flex-col gap-[12px] items-start overflow-clip relative shrink-0 uppercase" data-section="Column/The Band Lab">
             <p class="leading-[normal] relative shrink-0 text-[#8e8e88]">
@@ -94,9 +88,11 @@
             <a class="block cursor-pointer leading-[0] relative shrink-0 text-[#ededea]" href="/policies">
               <p class="leading-[normal]">Terms of engagement</p>
             </a>
+            @if(config('editorial.shop_enabled'))
             <a class="block cursor-pointer leading-[0] relative shrink-0 text-[#ededea]" href="/policies#shipping">
               <p class="leading-[normal]">Shipping & returns</p>
             </a>
+            @endif
             <a class="block cursor-pointer leading-[0] relative shrink-0 text-[#ededea]" href="/policies#privacy">
               <p class="leading-[normal]">Privacy</p>
             </a>

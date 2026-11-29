@@ -1,3 +1,17 @@
+@php
+    $japanContent = \App\Models\SitePage::forSlug('the-band-lab-japan')?->content ?? [];
+    $syncableUrl = $japanContent['syncable_url'] ?? 'https://syncable.biz/associate/Thebandlabjapan';
+    $instagramUrl = $japanContent['instagram_url'] ?? 'https://www.instagram.com/thebandlabjp/';
+    $membersNote = $japanContent['members_note'] ?? 'Members are chosen for exchange trips through internal auditions, and trips are partly or fully funded.';
+    $timelineRows = $japanContent['timeline'] ?? [
+        ['date' => '2027', 'text' => 'Educational and cultural outreach in Japan · details announced in the second half of 2027'],
+        ['date' => 'Sep 2026 · Kuching', 'text' => 'Co-organised SIBOCFest 2026, with guest conductor Ken-ichi Watanabe'],
+        ['date' => 'Jan 2026 · Kuching', 'text' => 'Japanese dance group Avantgardey joins The ACG Concert'],
+        ['date' => 'Aug 2025 · Japan', 'text' => 'Sarawak–Japan International Music and Cultural Exchange in Gamagori, Nagoya and Kyoto, with Gamagori City Junior Band, Aikodai Meiden High School Symphonic Band, Kyoto Ryoyo Wind Band Herz and Tumon Bay Youth Orchestra'],
+        ['date' => 'Nagoya', 'text' => 'Our founder guest-conducts the Aikodai Meiden High School Symphonic Band’s 60th concert at Century Hall (3,000 seats)'],
+        ['date' => 'Sep 2024 · Kuching', 'text' => '60 members of Aikodai Meiden High School Symphonic Band join SIBOFest 2024'],
+    ];
+@endphp
 <div class="content-stretch flex flex-col gap-[24px] items-start overflow-clip pb-[96px] pt-[40px] px-[80px] relative shrink-0 w-full" style="background-image:url(&quot;data:image/svg+xml;utf8,&lt;svg viewBox='0 0 1440 601' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'&gt;&lt;rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/&gt;&lt;defs&gt;&lt;radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(100.8 0 0 54.09 1080 240.4)'&gt;&lt;stop stop-color='rgba(107,94,94,1)' offset='0'/&gt;&lt;stop stop-color='rgba(83,72,72,1)' offset='0.19'/&gt;&lt;stop stop-color='rgba(58,49,49,1)' offset='0.38'/&gt;&lt;stop stop-color='rgba(39,34,34,1)' offset='0.55'/&gt;&lt;stop stop-color='rgba(20,18,18,1)' offset='0.72'/&gt;&lt;stop stop-color='rgba(11,11,11,1)' offset='1'/&gt;&lt;/radialGradient&gt;&lt;/defs&gt;&lt;/svg&gt;&quot;)" data-section="Hero">
   <p class="[word-break:break-word]  font-normal leading-[normal] not-italic relative shrink-0 text-[#a9a9a3] text-[11px] tracking-[1.1px] uppercase whitespace-pre">About   /   The Band Lab Japan</p>
   <div class="content-stretch flex gap-[40px] items-end overflow-clip relative shrink-0 w-full" data-section="Frame">
@@ -11,12 +25,13 @@
       <p class="[word-break:break-word]  font-normal leading-[normal] not-italic relative shrink-0 text-[#d2d2cd] text-[13px] tracking-[0.52px] uppercase w-[540px]">
         The Band Lab Japan is our international branch in Tokyo. It connects Sarawak’s musicians with Japan’s, through exchanges, festivals and shared stages.
       </p>
-      <div class="content-stretch flex gap-[16px] items-center overflow-clip relative shrink-0" data-section="Frame">
-        <a class="bg-[#ededea] content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="https://tbl-japan.com"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#0b0b0b]">[ tbl-japan.com · 日本語 ]</span></a>
+      <div class="content-stretch flex flex-wrap gap-[16px] items-center overflow-clip relative shrink-0" data-section="Frame">
+        <a class="bg-[#ededea] content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="{{ $syncableUrl }}" target="_blank" rel="noopener"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#0b0b0b]">[ The Band Lab Japan · Syncable ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch cursor-pointer flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="{{ $instagramUrl }}" target="_blank" rel="noopener"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Instagram · @thebandlabjp ]</span></a>
         <a class="border border-[#ededea] border-solid content-stretch cursor-pointer flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/programmes#join"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Join a lab ]</span></a>
       </div>
     </div>
-    @include('site.editorial.photo', ['slot' => 'the-band-lab-japan-joint-band-in-a-japanese-school-hall', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[360px] items-start justify-end p-[14px] relative shrink-0 w-[460px]", 'caption' =>"Photo · joint band in a Japanese school hall (profile p.23)"])
+    @include('site.editorial.photo', ['eager' => true, 'slot' => 'the-band-lab-japan-joint-band-in-a-japanese-school-hall', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[360px] items-start justify-end p-[14px] relative shrink-0 w-[460px]", 'caption' =>"Photo · joint band in a Japanese school hall (profile p.23)"])
   </div>
 </div>
 <div class="[word-break:break-word] content-stretch flex flex-col gap-[28px] items-start not-italic overflow-clip px-[80px] py-[110px] relative shrink-0 w-full" data-section="What the exchange does">
@@ -75,54 +90,16 @@
       </p>
     </div>
     <div class="border-[#33332f] border-solid border-t content-stretch flex flex-[1_0_0] flex-col  font-normal items-start leading-[normal] min-w-px overflow-clip relative" data-section="Frame">
+      @foreach($timelineRows as $row)
       <div class="border-[#262624] border-b border-solid content-stretch flex gap-[24px] items-start overflow-clip py-[20px] relative shrink-0 w-full" data-section="Frame">
         <p class="relative shrink-0 text-[#c9ae82] text-[12px] tracking-[1.2px] w-[170px]">
-          2027
+          {{ $row['date'] ?? '' }}
         </p>
         <p class="flex-[1_0_0] min-w-px relative text-[#ededea] text-[15px] tracking-[0.15px]">
-          Educational and cultural outreach in Japan · [details to come]
+          {{ $row['text'] ?? '' }}
         </p>
       </div>
-      <div class="border-[#262624] border-b border-solid content-stretch flex gap-[24px] items-start overflow-clip py-[20px] relative shrink-0 w-full" data-section="Frame">
-        <p class="relative shrink-0 text-[#c9ae82] text-[12px] tracking-[1.2px] w-[170px]">
-          Sep 2026 · Kuching
-        </p>
-        <p class="flex-[1_0_0] min-w-px relative text-[#ededea] text-[15px] tracking-[0.15px]">
-          Co-organised SIBOCFest 2026, with guest conductor Ken-ichi Watanabe
-        </p>
-      </div>
-      <div class="border-[#262624] border-b border-solid content-stretch flex gap-[24px] items-start overflow-clip py-[20px] relative shrink-0 w-full" data-section="Frame">
-        <p class="relative shrink-0 text-[#c9ae82] text-[12px] tracking-[1.2px] w-[170px]">
-          Jan 2026 · Kuching
-        </p>
-        <p class="flex-[1_0_0] min-w-px relative text-[#ededea] text-[15px] tracking-[0.15px]">
-          Japanese dance group Avantgardey joins The ACG Concert
-        </p>
-      </div>
-      <div class="border-[#262624] border-b border-solid content-stretch flex gap-[24px] items-start overflow-clip py-[20px] relative shrink-0 w-full" data-section="Frame">
-        <p class="relative shrink-0 text-[#c9ae82] text-[12px] tracking-[1.2px] w-[170px]">
-          Aug 2025 · Japan
-        </p>
-        <p class="flex-[1_0_0] min-w-px relative text-[#ededea] text-[15px] tracking-[0.15px]">
-          Sarawak–Japan International Music and Cultural Exchange in Gamagori, Nagoya and Kyoto, with Gamagori City Junior Band, Aikodai Meiden High School Symphonic Band, Kyoto Ryoyo Wind Band Herz and Tumon Bay Youth Orchestra
-        </p>
-      </div>
-      <div class="border-[#262624] border-b border-solid content-stretch flex gap-[24px] items-start overflow-clip py-[20px] relative shrink-0 w-full" data-section="Frame">
-        <p class="relative shrink-0 text-[#c9ae82] text-[12px] tracking-[1.2px] w-[170px]">
-          Nagoya
-        </p>
-        <p class="flex-[1_0_0] min-w-px relative text-[#ededea] text-[15px] tracking-[0.15px]">
-          Our founder guest-conducts the Aikodai Meiden High School Symphonic Band’s 60th concert at Century Hall (3,000 seats)
-        </p>
-      </div>
-      <div class="border-[#262624] border-b border-solid content-stretch flex gap-[24px] items-start overflow-clip py-[20px] relative shrink-0 w-full" data-section="Frame">
-        <p class="relative shrink-0 text-[#c9ae82] text-[12px] tracking-[1.2px] w-[170px]">
-          Sep 2024 · Kuching
-        </p>
-        <p class="flex-[1_0_0] min-w-px relative text-[#ededea] text-[15px] tracking-[0.15px]">
-          60 members of Aikodai Meiden High School Symphonic Band join SIBOFest 2024
-        </p>
-      </div>
+      @endforeach
     </div>
   </div>
 </div>
@@ -136,7 +113,7 @@
         Play in Kuching. Perform in Japan.
       </p>
       <p class=" font-normal leading-[normal] relative shrink-0 text-[#c4c4be] text-[13px] tracking-[0.52px] w-[560px]">
-        [How members are chosen for exchange trips — confirm before publishing.]
+        {{ $membersNote }}
       </p>
     </div>
     <div class="content-stretch flex gap-[12px] items-start overflow-clip relative shrink-0" data-section="Frame">

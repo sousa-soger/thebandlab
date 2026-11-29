@@ -16,7 +16,7 @@
         <a class="border border-[#ededea] border-solid content-stretch cursor-pointer flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="{{ $section['links'][1]['url'] ?? '/the-band-lab-japan' }}"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">{{ $section['links'][1]['label'] ?? '[ With The Band Lab Japan ]' }}</span></a>
       </div>
     </div>
-    @include('site.editorial.photo', ['image' => $section['image'] ?? null, 'imageAlt' => $section['alt'] ?? null, 'slot' => 'sibocfest-finale-about-300-performers', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[360px] items-start justify-end p-[14px] relative shrink-0 w-[460px]", 'caption' =>"Photo · finale, about 300 performers (profile p.20)"])
+    @include('site.editorial.photo', ['eager' => true, 'image' => $section['image'] ?? null, 'imageAlt' => $section['alt'] ?? null, 'slot' => 'sibocfest-finale-about-300-performers', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[360px] items-start justify-end p-[14px] relative shrink-0 w-[460px]", 'caption' =>"Photo · finale, about 300 performers (profile p.20)"])
   </div>
 </div>
 @endif

@@ -5,19 +5,20 @@ namespace App\Support;
 use App\Models\EditorialItem;
 use App\Models\ShopProduct;
 use App\Models\SiteImage;
+use App\Models\SitePage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class WorkspaceContent
 {
-    public const COLLECTIONS = ['gallery','upcoming','past','shop','images'];
+    public const COLLECTIONS = ['gallery','upcoming','past','shop','images','pages'];
 
     public static function model(string $kind): string
     {
         return match ($kind) {
             'performance' => EditorialItem::class, 'product' => ShopProduct::class,
-            'image' => SiteImage::class, default => abort(404),
+            'image' => SiteImage::class, 'page' => SitePage::class, default => abort(404),
         };
     }
 
@@ -30,7 +31,7 @@ class WorkspaceContent
     {
         abort_unless(in_array($collection, self::COLLECTIONS, true), 404);
         $model = match ($collection) {
-            'shop' => ShopProduct::class, 'images' => SiteImage::class, default => EditorialItem::class,
+            'shop' => ShopProduct::class, 'images' => SiteImage::class, 'pages' => SitePage::class, default => EditorialItem::class,
         };
         $query = $model::orderBy('id');
         if ($collection === 'images') $query->where('slot', 'not like', 'shop-%');
@@ -39,6 +40,7 @@ class WorkspaceContent
             'gallery' => $rows->where('gallery', true)->sortBy('gallery_position')->values(),
             'shop' => $rows->sortBy('position')->values(),
             'images' => $rows->sortBy('label', SORT_NATURAL)->values(),
+            'pages' => $rows->values(),
             default => $rows->where('listing', $collection)->sortBy('position')->values(),
         };
     }

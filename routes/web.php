@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\GoogleWorkspaceAuthController;
 use App\Http\Controllers\EditorialShopController;
 use App\Models\EditorialItem;
 use App\Models\Redirect;
+use App\Models\SitePage;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([\App\Http\Middleware\EnsureAdminEnabled::class, 'guest'])->group(function (): void {
@@ -21,7 +22,7 @@ Route::view('/in-kind-donation', 'site.detail', ['title' => 'In-kind donation', 
 
 Route::view('/{retired}', 'errors.404', status: 404)->whereIn('retired', [
     'our-story', 'our-objectives', 'our-milestones', 'our-services', 'join-us', 'faqs',
-    'newsletter', 'media', 'donate', 'donation-form', 'events', 'join-our-band',
+    'newsletter', 'media', 'donate', 'donation-form', 'events',
 ]);
 Route::view('/v2/{legacy?}', 'errors.404', status: 404)->where('legacy', '.*');
 
@@ -58,12 +59,64 @@ Route::get('/performances/{slug}', function (string $slug) {
     $item = EditorialItem::where('published', true)->where('slug', $slug)->first();
     if (!$item) {
         $id = \Illuminate\Support\Facades\DB::table('content_aliases')->where(['kind' => 'performance', 'slug' => $slug])->value('record_id');
-        $item = EditorialItem::where('published', true)->findOrFail($id);
-        return redirect()->to($item->publicUrl(), 301);
+        $item = $id ? EditorialItem::where('published', true)->find($id) : null;
+        if ($item) {
+            return redirect()->to($item->publicUrl(), 301);
+        }
+
+        $redirect = Redirect::query()->where('source_path', '/performances/'.$slug)->where('is_active', true)->first();
+        if ($redirect) {
+            return redirect($redirect->destination_path, $redirect->status_code);
+        }
+
+        abort(404);
+    }
+
+    if ($item->custom_url) {
+        return redirect()->to($item->custom_url, 301);
     }
 
     return view('site.editorial.layout', ['item' => $item, 'screen' => 'item', 'title' => $item->title]);
 })->name('performance');
+
+Route::get('/sitemap.xml', function () {
+    $base = (string) config('editorial.canonical_base', 'https://thebandlab.com');
+    $pages = SitePage::query()->where('published', true)->get()->keyBy('slug');
+    $urls = [];
+
+    foreach ([
+        'home' => '/',
+        'book-us' => '/book-us',
+        'programmes' => '/programmes',
+        'concerts' => '/concerts',
+        'about' => '/about',
+        'the-band-lab-japan' => '/the-band-lab-japan',
+        'support-us' => '/support-us',
+        'policies' => '/policies',
+        'contact' => '/contact',
+    ] as $slug => $path) {
+        $urls[] = [
+            'loc' => $base.$path,
+            'lastmod' => $pages->get($slug)?->updated_at?->toAtomString(),
+        ];
+    }
+
+    if (config('editorial.shop_enabled')) {
+        $urls[] = ['loc' => $base.'/shop', 'lastmod' => null];
+    }
+
+    foreach (EditorialItem::query()->where('published', true)->whereNull('custom_url')->orderBy('position')->get() as $item) {
+        $path = parse_url($item->publicUrl(), PHP_URL_PATH) ?: '/performances/'.$item->slug;
+        $urls[] = [
+            'loc' => $base.$path,
+            'lastmod' => $item->updated_at?->toAtomString(),
+        ];
+    }
+
+    $xml = view('site.partials.sitemap', compact('urls'))->render();
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
 
 Route::fallback(function () {
     $path = '/'.ltrim(request()->path(), '/');

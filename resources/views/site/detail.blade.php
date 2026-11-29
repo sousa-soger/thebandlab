@@ -3,9 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>{{ $title }} | The Band Lab</title>
+    @include('site.partials.seo', ['seoScreen' => request()->path()])
     @include('site.editorial.footer-styles')
     <link rel="stylesheet" href="{{ asset('assets/v2/details.css') }}">
+    @include('site.partials.analytics')
     @livewireStyles
 </head>
 <body class="detail">

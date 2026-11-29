@@ -13,7 +13,7 @@
         <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#planner"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Free gala music planner ]</span></a>
       </div>
     </div>
-    @include('site.editorial.photo', ['slot' => 'book-us-live-band-at-a-ballroom-gala', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[380px] items-start justify-end p-[14px] relative shrink-0 w-[440px]", 'caption' =>"Photo · live band at a ballroom gala (profile p.10, cropped to the musicians)"])
+    @include('site.editorial.photo', ['eager' => true, 'slot' => 'book-us-live-band-at-a-ballroom-gala', 'classes' =>"bg-[#161615] border border-[#4a4a46] border-dashed content-stretch flex flex-col h-[380px] items-start justify-end p-[14px] relative shrink-0 w-[440px]", 'caption' =>"Photo · live band at a ballroom gala (profile p.10, cropped to the musicians)"])
   </div>
 </div>
 <div class="border-[#262624] border-b border-solid border-t content-stretch flex flex-col items-start overflow-clip px-[80px] py-[40px] relative shrink-0 w-full" data-section="Why book us">
@@ -88,7 +88,7 @@
         <p class="[word-break:break-word]  font-normal leading-[normal] min-w-full not-italic relative shrink-0 text-[#a9a9a3] text-[11px] tracking-[0.88px] uppercase w-[min-content]">
           Instruments chosen to suit your event.
         </p>
-        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry" data-book-package="The Reception"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
       </div>
     </div>
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col items-start min-w-px overflow-clip relative" data-section="Package/The Live Band">
@@ -112,7 +112,7 @@
         <p class="[word-break:break-word]  font-normal leading-[normal] min-w-full not-italic relative shrink-0 text-[#a9a9a3] text-[11px] tracking-[0.88px] uppercase w-[min-content]">
           Add a featured vocalist.
         </p>
-        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry" data-book-package="The Live Band"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
       </div>
     </div>
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col items-start min-w-px overflow-clip relative" data-section="Package/The Quartet">
@@ -136,7 +136,7 @@
         <p class="[word-break:break-word]  font-normal leading-[normal] min-w-full not-italic relative shrink-0 text-[#a9a9a3] text-[11px] tracking-[0.88px] uppercase w-[min-content]">
           String quartet or saxophone quartet.
         </p>
-        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry" data-book-package="The Quartet"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
       </div>
     </div>
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col items-start min-w-px overflow-clip relative" data-section="Package/The Orchestra">
@@ -160,7 +160,7 @@
         <p class="[word-break:break-word]  font-normal leading-[normal] min-w-full not-italic relative shrink-0 text-[#a9a9a3] text-[11px] tracking-[0.88px] uppercase w-[min-content]">
           Ask about adding Sarawakian instruments.
         </p>
-        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
+        <a class="border border-[#ededea] border-solid content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="/book-us#enquiry" data-book-package="The Orchestra"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#ededea]">[ Enquire about this ]</span></a>
       </div>
     </div>
   </div>
@@ -253,9 +253,6 @@
           <span class="leading-[normal] text-[#a9a9a3]">What we did:</span>
           <span class="leading-[normal]"> a saxophone quartet for the arrival, then the orchestra scoring each chapter, opening with sape and nose flute.</span>
         </p>
-        <p class="leading-[normal] relative shrink-0 text-[#c9ae82] text-[13px] w-full">
-          “[Client quote: what the night achieved, in their words]”
-        </p>
       </div>
     </div>
     <div class="border border-[#33332f] border-solid content-stretch flex flex-[1_0_0] flex-col items-start min-w-px overflow-clip relative" data-section="Case/AirBorneo · Sonic branding">
@@ -271,9 +268,6 @@
         <p class="leading-[0] relative shrink-0 text-[#ededea] text-[13px] tracking-[0.39px] uppercase w-full">
           <span class="leading-[normal] text-[#a9a9a3]">What we did:</span>
           <span class="leading-[normal]"> composed its boarding and arrival music, and live music on AirBorneo flights from July 2026.</span>
-        </p>
-        <p class="leading-[normal] relative shrink-0 text-[#c9ae82] text-[13px] w-full">
-          “[Client quote: what the night achieved, in their words]”
         </p>
       </div>
     </div>
@@ -291,12 +285,24 @@
           <span class="leading-[normal] text-[#a9a9a3]">What we did:</span>
           <span class="leading-[normal]"> a 15-piece orchestra for the full evening programme.</span>
         </p>
-        <p class="leading-[normal] relative shrink-0 text-[#c9ae82] text-[13px] w-full">
-          “[Client quote: what the night achieved, in their words]”
-        </p>
       </div>
     </div>
   </div>
+  @php($testimonials = array_values(array_filter(\App\Models\SitePage::forSlug('book-us')?->content['testimonials'] ?? [], fn ($t) => !empty($t['quote']))))
+  @if($testimonials !== [])
+    <div class="content-stretch flex gap-[24px] items-start overflow-clip relative shrink-0 w-full mt-6" data-section="Testimonials">
+      @foreach($testimonials as $testimonial)
+        <blockquote class="border border-[#33332f] border-solid flex flex-[1_0_0] flex-col gap-[10px] p-[22px] min-w-px">
+          <p class="text-[#c9ae82] text-[13px] leading-[1.5]">“{{ $testimonial['quote'] }}”</p>
+          @if(!empty($testimonial['name']) || !empty($testimonial['role']))
+            <footer class="text-[#a9a9a3] text-[11px] uppercase tracking-[0.88px]">
+              {{ $testimonial['name'] ?? '' }}@if(!empty($testimonial['name']) && !empty($testimonial['role'])) · @endif{{ $testimonial['role'] ?? '' }}
+            </footer>
+          @endif
+        </blockquote>
+      @endforeach
+    </div>
+  @endif
 </div>
 <div class="border-[#262624] border-b border-solid content-stretch flex flex-col items-start overflow-clip px-[80px] py-[96px] relative shrink-0 w-full" data-section="Gala music planner" id="planner">
   <div class="content-stretch flex gap-[56px] items-center overflow-clip relative shrink-0 w-full" data-section="Frame">
@@ -321,18 +327,8 @@
       <p class="[word-break:break-word]  font-normal leading-[normal] not-italic relative shrink-0 text-[#c4c4be] text-[12px] tracking-[0.48px] uppercase w-[520px]">
         From walk-in music to the VIP arrival, the anthem and the last song of the night. A one-page checklist you can hand to your committee.
       </p>
-      <div class="content-stretch flex gap-[8px] items-center overflow-clip relative shrink-0 w-[560px]" data-section="Frame">
-        <div class="content-stretch flex flex-[1_0_0] flex-col gap-[6px] items-start min-w-px overflow-clip relative" data-section="Frame">
-          <p class="[word-break:break-word]  font-normal leading-[normal] not-italic relative shrink-0 text-[#a9a9a3] text-[11px] tracking-[1.1px] uppercase whitespace-nowrap">
-            Email address
-          </p>
-          <div class="bg-[#121212] border border-[#4a4a46] border-solid content-stretch flex items-center overflow-clip px-[12px] py-[14px] relative shrink-0 w-full" data-section="Frame">
-            <p class="[word-break:break-word]  font-normal leading-[normal] not-italic relative shrink-0 text-[#6e6e69] text-[14px] whitespace-nowrap">
-              Your work email
-            </p>
-          </div>
-        </div>
-        <a class="bg-[#ededea] content-stretch flex items-center min-h-[44px] px-[20px] py-[15px] relative shrink-0" href="mailto:contact@thebandlab.com?subject=Gala%20music%20planner"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#0b0b0b]">[ Request the planner ]</span></a>
+      <div class="editorial-fields w-full max-w-[560px]">
+        <livewire:gala-planner-form />
       </div>
     </div>
   </div>

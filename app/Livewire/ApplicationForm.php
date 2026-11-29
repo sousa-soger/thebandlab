@@ -31,6 +31,10 @@ class ApplicationForm extends Component
 
     public string $experience = '';
 
+    public string $recordingUrl = '';
+
+    public string $availability = '';
+
     public bool $consent = false;
 
     public string $website = '';
@@ -40,19 +44,27 @@ class ApplicationForm extends Component
     public function submit(): void
     {
         $this->guardSubmission('application');
+        $paid = $this->applicationType === 'paid_performer';
         $validated = $this->validate([
-            'applicationType' => ['required', 'in:band_member,music_instructor,event_volunteer'],
+            'applicationType' => ['required', 'in:band_member,paid_performer,music_instructor,event_volunteer'],
             'labId' => ['nullable', 'exists:labs,id'],
             'firstName' => ['required', 'string', 'max:80'],
             'lastName' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email:rfc', 'max:190'],
             'phone' => ['required', 'string', 'max:40'],
             'dateOfBirth' => ['nullable', 'date', 'before:today'],
-            'instrumentOrRole' => ['nullable', 'string', 'max:160'],
-            'experience' => ['nullable', 'string', 'max:3000'],
+            'instrumentOrRole' => [$paid ? 'required' : 'nullable', 'string', 'max:160'],
+            'experience' => [$paid ? 'required' : 'nullable', 'string', 'max:3000'],
+            'recordingUrl' => [$paid ? 'required' : 'nullable', 'url', 'max:500'],
+            'availability' => [$paid ? 'required' : 'nullable', 'string', 'max:300'],
             'consent' => ['accepted'],
             'website' => ['max:0'],
         ]);
+
+        $payload = $paid ? [
+            'recording_url' => $validated['recordingUrl'],
+            'availability' => $validated['availability'],
+        ] : null;
 
         $application = Application::create([
             'application_type' => $validated['applicationType'],
@@ -64,10 +76,11 @@ class ApplicationForm extends Component
             'date_of_birth' => $validated['dateOfBirth'] ?: null,
             'instrument_or_role' => $validated['instrumentOrRole'],
             'experience' => $validated['experience'],
+            'payload' => $payload,
             'consent_at' => now(),
         ]);
 
-        Notification::route('mail', config('mail.admin_address'))->notify(
+        Notification::route('mail', config('mail.contact_address'))->notify(
             new SubmissionReceived('New participation application', $application->first_name.' applied as '.str_replace('_', ' ', $application->application_type).'.', url('/admin/applications')),
         );
 
@@ -79,6 +92,7 @@ class ApplicationForm extends Component
         $this->reset();
         $this->applicationType = $type;
         $this->submitted = true;
+        $this->dispatch('tbl-form-submitted', form: 'join');
     }
 
     public function render()

@@ -115,4 +115,32 @@ class EditorialContentTest extends TestCase
         $this->get('/sibocfest')->assertOk()->assertSee('Bring your ensemble in 2028.');
         $this->get('/performances/acg-concert')->assertOk()->assertSee('Borneo’s largest full-orchestra production');
     }
+
+    public function test_admin_can_edit_pages_and_save_client_events_category(): void
+    {
+        $this->withoutVite();
+        $admin = \App\Models\User::firstOrFail();
+        $admin->saveAppAuthenticationSecret(\Filament\Auth\MultiFactor\App\AppAuthentication::make()->generateSecret());
+        $this->actingAs($admin);
+        $base = '/admin/site-images';
+
+        $this->get($base.'?collection=pages')->assertOk()->assertSee('Home')->assertSee('Policies');
+        $policies = \App\Models\SitePage::where('slug', 'policies')->firstOrFail();
+        $this->get($base.'/page/'.$policies->id.'/edit?collection=pages')->assertOk()->assertSee('Page & SEO');
+
+        $payload = $policies->only($policies->getFillable());
+        $payload['meta_title'] = 'Updated Terms | The Band Lab Kuching';
+        $payload['revision'] = 0;
+        $payload['action'] = 'publish';
+        $this->postJson($base.'/page/'.$policies->id.'/save', $payload)->assertOk();
+        $this->get('/policies')->assertOk()->assertSee('<title>Updated Terms | The Band Lab Kuching</title>', false);
+
+        $item = EditorialItem::where('slug', 'acg-concert')->firstOrFail();
+        $itemPayload = $item->only($item->getFillable());
+        $itemPayload['category'] = 'Client events';
+        $itemPayload['revision'] = (int) $item->revision;
+        $itemPayload['action'] = 'publish';
+        $this->postJson($base.'/performance/'.$item->id.'/save', $itemPayload)->assertOk();
+        $this->assertSame('Client events', $item->fresh()->category);
+    }
 }

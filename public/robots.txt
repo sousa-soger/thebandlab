@@ -1,2 +1,5 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /shop
+
+Sitemap: https://thebandlab.com/sitemap.xml

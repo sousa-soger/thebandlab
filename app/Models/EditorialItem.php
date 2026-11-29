@@ -10,12 +10,31 @@ class EditorialItem extends Model
         'tapang-club', 'tiny-fest', 'gembiria', 'christmas-for-good', 'sspca', 'sifma-6', 'sibocfest-2026',
     ];
 
-    protected $fillable = ['title', 'slug', 'gallery', 'listing', 'category', 'position', 'gallery_position', 'subtitle', 'description', 'sub_description', 'price', 'image', 'template', 'sections'];
+    protected $fillable = [
+        'title', 'slug', 'gallery', 'listing', 'category', 'position', 'gallery_position',
+        'subtitle', 'description', 'sub_description', 'price', 'image', 'image_alt', 'template', 'sections',
+        'primary_cta_label', 'primary_cta_url', 'secondary_cta_label', 'secondary_cta_url',
+        'custom_url', 'notice',
+        'meta_title', 'meta_description', 'start_date', 'end_date', 'door_time',
+        'venue_name', 'venue_address', 'organizer_name', 'organizer_url',
+        'is_accessible_for_free', 'schema_type', 'ticket_offers',
+    ];
 
-    protected $casts = ['gallery' => 'boolean', 'sections' => 'array', 'draft' => 'array', 'published' => 'boolean'];
+    protected $casts = [
+        'gallery' => 'boolean',
+        'sections' => 'array',
+        'draft' => 'array',
+        'published' => 'boolean',
+        'is_accessible_for_free' => 'boolean',
+        'ticket_offers' => 'array',
+    ];
 
     public function publicUrl(): string
     {
+        if ($this->custom_url) {
+            return $this->custom_url;
+        }
+
         return $this->slug === 'sibocfest-2026' ? route('editorial.sibocfest') : route('performance', $this->slug);
     }
 }

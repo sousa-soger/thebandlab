@@ -25,6 +25,8 @@ class ContactForm extends Component
 
     public string $eventType = '';
 
+    public string $package = '';
+
     public string $ensemble = '';
 
     public string $country = '';
@@ -34,6 +36,12 @@ class ContactForm extends Component
     public string $giftAmount = '100';
 
     public string $customAmount = '';
+
+    public bool $needsInvoice = false;
+
+    public string $organisationName = '';
+
+    public string $billingAddress = '';
 
     public ?int $labId = null;
 
@@ -52,6 +60,15 @@ class ContactForm extends Component
     public string $website = '';
 
     public bool $submitted = false;
+
+    public string $confirmationMessage = '';
+
+    public function mount(): void
+    {
+        if ($this->variant === 'editorial' && request()->query('topic') === 'Sponsorship') {
+            $this->subject = 'Sponsorship';
+        }
+    }
 
     public function nextBookingStep(): void
     {
@@ -84,14 +101,22 @@ class ContactForm extends Component
             $this->message = "Ensemble: {$this->ensemble}\nCountry: {$this->country}";
         }
         if ($this->variant === 'gift') {
-            $this->validate([
+            $rules = [
                 'giftFrequency' => ['required', 'in:once,monthly'],
                 'giftAmount' => ['required', 'in:50,100,250,500'],
                 'customAmount' => ['nullable', 'numeric', 'min:1', 'max:1000000'],
-            ]);
+            ];
+            if ($this->needsInvoice) {
+                $rules['organisationName'] = ['required', 'string', 'max:190'];
+                $rules['billingAddress'] = ['required', 'string', 'max:500'];
+            }
+            $this->validate($rules);
             $amount = $this->customAmount === '' ? $this->giftAmount : $this->customAmount;
-            $this->subject = 'Gift enquiry';
+            $this->subject = $this->needsInvoice ? 'Gift invoice request' : 'Gift details';
             $this->message = 'Interested in giving RM'.number_format((float) $amount, 2).' '.($this->giftFrequency === 'monthly' ? 'per month' : 'as a one-off gift').'.';
+            if ($this->needsInvoice) {
+                $this->message .= "\nInvoice requested: Yes\nOrganisation: {$this->organisationName}\nBilling address: {$this->billingAddress}";
+            }
         }
         $validated = $this->validate([
             'labId' => ['nullable', 'exists:labs,id'],
@@ -111,7 +136,7 @@ class ContactForm extends Component
             'phone' => $validated['phone'],
             'subject' => $validated['subject'],
             'message' => $this->variant === 'booking'
-                ? "Event date: {$this->eventDate}\nEvent type: {$this->eventType}\n\n".$validated['message']
+                ? trim(($this->package !== '' ? "Package: {$this->package}\n" : '')."Event date: {$this->eventDate}\nEvent type: {$this->eventType}\n\n".$validated['message'])
                 : $validated['message'],
             'consent_at' => now(),
         ]);
@@ -126,8 +151,23 @@ class ContactForm extends Component
             );
         }
 
+        $confirmation = match ($this->variant) {
+            'gift' => $this->needsInvoice
+                ? "Thank you. We'll email your invoice within two working days; payment details are on it."
+                : 'Thank you. Please complete your gift with the DuitNow QR or bank details on this page.',
+            'booking' => "Thank you. We've received your booking enquiry and will send a line-up, repertoire and quote proposal within 48 hours.",
+            'festival' => "Thank you. We've registered your interest in SIBOCFest 2028 and will contact you first when places open.",
+            default => "Thank you. We've received your message and will reply within two working days.",
+        };
+
         $this->resetExcept('variant');
+        $this->confirmationMessage = $confirmation;
         $this->submitted = true;
+        $this->dispatch('tbl-form-submitted', form: match ($this->variant) {
+            'editorial' => 'contact',
+            'festival' => 'sibocfest_interest',
+            default => $this->variant,
+        });
     }
 
     private function validateBooking(): void

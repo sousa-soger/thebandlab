@@ -41,6 +41,9 @@ class ContentWorkspaceController
         $record = $id === 'new' ? new $model : $model::findOrFail($id);
         $working = Content::working($record);
         $data = $working->only($working->getFillable());
+        if ($working instanceof EditorialItem) {
+            $data['sections'] = $working->detailSections();
+        }
         abort_if($kind === 'image' && str_starts_with($record->slot, 'shop-'),404);
         if (!$record->exists || $request->boolean('place')) {
             if ($collection === 'gallery') $data['gallery'] = true;
@@ -145,14 +148,16 @@ class ContentWorkspaceController
                 'content' => 'present|array',
             ]);
         }
+        $performance = $kind === 'performance';
         $rules = [
             'title'=>'required|string|max:255','slug'=>['required','max:200','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 Rule::unique($record->getTable(), 'slug')->ignore($record->id)],
             'description'=>'nullable|string|max:50000','subtitle'=>$short,'image'=>$image,
             'category'=>$kind === 'performance' ? ['nullable', Rule::in(['', 'Production', 'Community', 'Client events', 'Festival', 'Exchange'])] : $short,
             'position'=>'required|integer|between:0,1000000',
-            'sections'=>'present|array|max:100','sections.*'=>'array:type,layout,heading,subtitle,body,image,caption,alt,photos,facts,links,copy',
-            'sections.*.type'=>'required|in:original,hero,story,facts,programme,photo,gallery,links',
+            'sections'=>'present|array|max:'.($performance ? 101 : 100),
+            'sections.*'=>'array:type,layout,heading,subtitle,body,image,caption,alt,photos,facts,links,copy'.($performance ? ',price_mode' : ''),
+            'sections.*.type'=>'required|in:original,hero,story,facts,programme,photo,gallery,links'.($performance ? ',ticket-bar' : ''),
             'sections.*.heading'=>'required|string|max:255','sections.*.subtitle'=>$short,
             'sections.*.body'=>'nullable|string|max:50000','sections.*.image'=>$image,
             'sections.*.alt'=>$short,'sections.*.caption'=>$short,
@@ -171,6 +176,13 @@ class ContentWorkspaceController
             'price_cents'=>'required|integer|between:0,999999999','sizes'=>'array|max:40',
             'sizes.*'=>'required|string|max:40|distinct:ignore_case','badge'=>$short,'alt'=>$short,
         ] : [
+            'sections.*.price_mode'=>'exclude_unless:sections.*.type,ticket-bar|required|in:single,categories,none',
+            'ticket_offers'=>'nullable|array|max:100',
+            'ticket_offers.*'=>'array:name,price,url,availability',
+            'ticket_offers.*.name'=>'required|string|max:255',
+            'ticket_offers.*.price'=>['required','regex:/\A[0-9]{1,9}(?:\.[0-9]{1,2})?\z/'],
+            'ticket_offers.*.url'=>$urlRule,
+            'ticket_offers.*.availability'=>'nullable|string|max:40|alpha:ascii',
             'gallery'=>'required|boolean','gallery_position'=>'required|integer|between:0,1000000',
             'listing'=>'nullable|in:upcoming,past','sub_description'=>'nullable|string|max:50000',
             'price'=>$short,'template'=>'required|in:concert,festival',
@@ -186,6 +198,17 @@ class ContentWorkspaceController
             'schema_type'=>'nullable|in:MusicEvent,TheaterEvent',
         ];
         $data = $request->validate($rules);
+        if ($performance) {
+            $ticketBars = array_filter($data['sections'], fn (array $section) => $section['type'] === 'ticket-bar');
+            if (count($ticketBars) > 1 || count($data['sections']) - count($ticketBars) > 100) {
+                throw ValidationException::withMessages(['sections'=>'Use up to 100 sections and one ticket bar.']);
+            }
+            $ticketBar = reset($ticketBars);
+            $offers = array_key_exists('ticket_offers', $data) ? $data['ticket_offers'] : $record->ticket_offers;
+            if (($ticketBar['price_mode'] ?? null) === 'categories' && empty($offers)) {
+                throw ValidationException::withMessages(['ticket_offers'=>'Add a price category or choose another price display.']);
+            }
+        }
         $slug = $data['slug'];
         $festival = $kind === 'performance' && $record->slug === 'sibocfest-2026';
         if (($festival && $slug !== $record->slug) ||

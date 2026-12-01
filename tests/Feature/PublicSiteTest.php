@@ -192,7 +192,10 @@ class PublicSiteTest extends TestCase
             ->assertOk()
             ->assertSee('https://t2u.asia/e/50852')
             ->assertSee('https://t2u.asia/e/52940')
-            ->assertSee('From RM98');
+            ->assertSeeInOrder(['<h1>', '<div class="item-price">'], false)
+            ->assertSeeText('From RM98')
+            ->assertSeeText('View prices')
+            ->assertSeeText('CAT C');
 
         $this->get('/concerts')
             ->assertOk()

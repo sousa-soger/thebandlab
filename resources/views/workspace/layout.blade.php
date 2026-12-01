@@ -5,5 +5,5 @@
 <body>
 <header class="mast"><a href="{{ url('/admin') }}">← Admin</a><strong>The Band Lab</strong></header>
 <main class="workspace">@yield('content')</main>
-<script src="{{ asset('assets/workspace/workspace.js') }}" defer></script>
+<script src="{{ asset('assets/workspace/workspace.js') }}?v={{ substr(hash_file('sha256', public_path('assets/workspace/workspace.js')), 0, 16) }}" defer></script>
 </body></html>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('site.partials.seo')
     @include('site.editorial.footer-styles')
-    @if(in_array($screen, ['item','product'], true))<link rel="stylesheet" href="{{ asset('assets/v2/item.css') }}">@endif
+    @if(in_array($screen, ['item','product'], true))<link rel="stylesheet" href="{{ asset('assets/v2/item.css') }}?v={{ substr(hash_file('sha256', public_path('assets/v2/item.css')), 0, 16) }}">@endif
     @include('site.partials.analytics')
     @livewireStyles
 </head>

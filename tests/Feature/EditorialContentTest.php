@@ -109,11 +109,80 @@ class EditorialContentTest extends TestCase
         SiteImage::where('slot', 'orbit-1')->firstOrFail()->update(['image' => 'editorial/placements/orbit.jpg']);
         $this->get('/')->assertOk()->assertSee($item->publicUrl())->assertSee('editorial/placements/orbit.jpg');
         $this->get('/concerts')->assertOk()->assertSee($item->title)->assertSee($item->image);
-        $this->get($item->publicUrl())->assertOk()->assertSee('Programme')->assertSee('7 PM')->assertSee('RM 45');
+        $this->get($item->publicUrl())->assertOk()->assertSee('Programme')->assertSee('7 PM')->assertSeeText('RM 45');
         $item->update(['listing' => 'past', 'category' => 'Community']);
         $this->get('/concerts')->assertSee('data-category="Community"', false);
         $this->get('/sibocfest')->assertOk()->assertSee('Bring your ensemble in 2028.');
         $this->get('/performances/acg-concert')->assertOk()->assertSee('Borneo’s largest full-orchestra production');
+    }
+
+    public function test_ticket_bar_order_and_pricing_survive_draft_and_publish(): void
+    {
+        $this->withoutVite();
+        $admin = \App\Models\User::firstOrFail();
+        $admin->saveAppAuthenticationSecret(\Filament\Auth\MultiFactor\App\AppAuthentication::make()->generateSecret());
+        $this->actingAs($admin);
+
+        $item = EditorialItem::where('slug', 'enchanted-christmas')->firstOrFail();
+        $item->update(['sections' => [
+            ['type'=>'hero', 'heading'=>'Christmas hero'],
+            ['type'=>'story', 'heading'=>'Concert overview'],
+            ['type'=>'story', 'heading'=>'Meet the cast'],
+        ]]);
+        $bar = '<div class="item-price">';
+        $this->get($item->publicUrl())->assertSeeInOrder(['Christmas hero</h1>', $bar, 'Concert overview</h2>'], false);
+
+        $payload = $item->only($item->getFillable());
+        $payload['sections'] = $item->detailSections();
+        [$payload['sections'][1], $payload['sections'][2]] = [$payload['sections'][2], $payload['sections'][1]];
+        $payload['ticket_offers'][3]['price'] = '72.50';
+        $payload['primary_cta_label'] = 'Reserve a seat';
+        $payload['primary_cta_url'] = 'https://example.com/reserve';
+        $payload['secondary_cta_label'] = 'Ask about tickets';
+        $payload['secondary_cta_url'] = '/book-us#enquiry';
+        $payload['revision'] = $item->revision;
+        $payload['action'] = 'draft';
+        $editor = '/admin/site-images/performance/'.$item->id;
+
+        $draft = $this->postJson($editor.'/save', $payload)->assertOk();
+        $this->get($editor.'/edit')->assertOk()->assertSee('72.50');
+        $this->assertSame($payload['sections'], $item->fresh()->draft['sections']);
+        $this->get($editor.'/preview')->assertOk()
+            ->assertSeeInOrder(['Concert overview</h2>', $bar, 'Meet the cast</h2>'], false)
+            ->assertSeeText('From RM72.50')
+            ->assertSeeTextInOrder(['CAT A', 'CAT B', 'CAT C']);
+        $this->get($item->publicUrl())->assertSeeText('From RM98')->assertDontSeeText('Reserve a seat');
+
+        $payload['revision'] = $draft->json('revision');
+        $payload['action'] = 'publish';
+        $published = $this->postJson($editor.'/save', $payload)->assertOk();
+        $response = $this->get($item->publicUrl())
+            ->assertSeeInOrder(['Concert overview</h2>', $bar, 'Meet the cast</h2>'], false)
+            ->assertSeeText(['From RM72.50', 'Reserve a seat', 'Ask about tickets'])
+            ->assertSee('href="https://example.com/reserve"', false)
+            ->assertSee('href="/book-us#enquiry"', false)
+            ->assertSee('"price":"72.50"', false);
+        $this->assertSame(1, substr_count($response->getContent(), $bar));
+        $this->assertSame($payload['ticket_offers'], $item->fresh()->ticket_offers);
+
+        $payload['revision'] = $published->json('revision');
+        $payload['sections'][2]['price_mode'] = 'single';
+        $payload['price'] = 'RM1,200.50';
+        $payload['primary_cta_url'] = null;
+        $payload['secondary_cta_url'] = null;
+        $single = $this->postJson($editor.'/save', $payload)->assertOk();
+        $this->get($item->publicUrl())->assertSeeText('RM1,200.50')->assertDontSeeText(['View prices', 'Reserve a seat', 'Ask about tickets']);
+
+        $payload['revision'] = $single->json('revision');
+        $payload['sections'][2]['price_mode'] = 'none';
+        $payload['secondary_cta_url'] = '/book-us#enquiry';
+        $buttons = $this->postJson($editor.'/save', $payload)->assertOk();
+        $this->get($item->publicUrl())->assertSee($bar, false)->assertSeeText('Ask about tickets')->assertDontSeeText('RM1,200.50');
+
+        $payload['revision'] = $buttons->json('revision');
+        $payload['secondary_cta_url'] = null;
+        $this->postJson($editor.'/save', $payload)->assertOk();
+        $this->get($item->publicUrl())->assertDontSee($bar, false);
     }
 
     public function test_admin_can_edit_pages_and_save_client_events_category(): void

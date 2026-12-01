@@ -41,7 +41,7 @@
           </p>
           <div class="content-stretch flex flex-wrap gap-[10px] items-start overflow-clip relative shrink-0" data-section="Frame">
             @if($item->primary_cta_url)
-              <a class="editorial-button {{ $item->slug === 'enchanted-christmas' ? 'editorial-primary' : '' }}" href="{{ $item->primary_cta_url }}" @if(str_starts_with($item->primary_cta_url, 'http')) target="_blank" rel="noopener" @endif @if($item->slug === 'enchanted-christmas' || str_contains($item->primary_cta_url, 't2u.asia/e/50852')) data-track="buy_tickets" @endif>[ Buy tickets ]</a>
+              <a class="editorial-button {{ $item->slug === 'enchanted-christmas' ? 'editorial-primary' : '' }}" href="{{ $item->primary_cta_url }}" @if(str_starts_with($item->primary_cta_url, 'http')) target="_blank" rel="noopener" @endif @if($item->slug === 'enchanted-christmas' || str_contains($item->primary_cta_url, 't2u.asia/e/50852')) data-track="buy_tickets" @endif>[ {{ $item->primary_cta_label ?: 'Buy tickets' }} ]</a>
             @else
               <a class="editorial-button" href="{{ $item->publicUrl() }}">[ Details ]</a>
             @endif

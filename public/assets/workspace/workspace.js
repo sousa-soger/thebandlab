@@ -57,6 +57,8 @@ function initEditor(root, data) {
     let tab = location.hash === '#detail' && kind !== 'image' && kind !== 'page' ? 'detail' : 'listing';
     const form = document.getElementById('listing'), blocks = document.getElementById('sections');
     const frame = document.querySelector('iframe'), previewState = document.getElementById('preview-state');
+    const listingTicketFields = {};
+    const detailTicketFields = {};
     const templates = {hero:'Hero',story:'Story',facts:'Key figures',gallery:'Photo gallery',programme:'Programme or edition list',links:'Next steps'};
     const endpoint = action => base+'/'+kind+'/'+id+'/'+action;
     const changed = () => {dirty = true; previewState.textContent = 'Unsaved changes. Save a draft to update the preview.';};
@@ -72,6 +74,7 @@ function initEditor(root, data) {
         if (options.options) for (const [value,name] of options.options) element.add(new Option(name,value));
         else if (!options.long) element.type = options.type || 'text';
         element.value = options.display ?? object[key] ?? '';
+        if (options.inputMode) element.inputMode = options.inputMode;
         if (element.type === 'checkbox') element.checked = Boolean(object[key]);
         if (options.disabled) element.disabled = true;
         element.oninput = () => {
@@ -119,7 +122,7 @@ function initEditor(root, data) {
                     ? '/sibocfest'
                     : (kind==='product'?'/shop/products/':'/performances/')+(data.slug||'…');
     }
-    function listEditor(parent, headingText, rows, fields, emptyItem) {
+    function listEditor(parent, headingText, rows, fields, emptyItem, addLabel = 'Add item') {
         const box = node('details'); box.className = 'block'; box.open = true;
         box.append(node('summary', headingText));
         const listWrap = node('div');
@@ -133,11 +136,24 @@ function initEditor(root, data) {
                 controls(item, rows, idx, renderRows, false);
                 listWrap.append(item);
             });
-            listWrap.append(button('Add item', () => { rows.push(structuredClone(emptyItem)); changed(); renderRows(); }));
+            listWrap.append(button(addLabel, () => { rows.push(structuredClone(emptyItem)); changed(); renderRows(); }));
         }
         renderRows();
         box.append(listWrap);
         parent.append(box);
+    }
+
+    function ticketField(parent, label, key, inputs, otherInputs) {
+        inputs[key] = field(parent, label, data, key, {change: value => {
+            if (otherInputs[key]) otherInputs[key].value = value;
+        }});
+    }
+
+    function ticketButtons(parent, inputs, otherInputs) {
+        ticketField(parent, 'Primary button label', 'primary_cta_label', inputs, otherInputs);
+        ticketField(parent, 'Primary button URL', 'primary_cta_url', inputs, otherInputs);
+        ticketField(parent, 'Secondary button label', 'secondary_cta_label', inputs, otherInputs);
+        ticketField(parent, 'Secondary button URL', 'secondary_cta_url', inputs, otherInputs);
     }
 
     if (kind === 'image') {
@@ -192,12 +208,9 @@ function initEditor(root, data) {
         } else {
             field(form,'Cover image alt text',data,'image_alt');
             field(form,'Supporting description',data,'sub_description',{long:true});
-            field(form,'Display price',data,'price');
+            ticketField(form, 'Display price', 'price', listingTicketFields, detailTicketFields);
             field(form,'Notice under title',data,'notice');
-            field(form,'Primary button label',data,'primary_cta_label');
-            field(form,'Primary button URL',data,'primary_cta_url');
-            field(form,'Secondary button label',data,'secondary_cta_label');
-            field(form,'Secondary button URL',data,'secondary_cta_url');
+            ticketButtons(form, listingTicketFields, detailTicketFields);
             field(form,'Custom link URL (optional)',data,'custom_url');
             field(form,'Include in Home Gallery',data,'gallery',{type:'checkbox'});
             field(form,'Gallery position',data,'gallery_position',{type:'number'});
@@ -223,16 +236,44 @@ function initEditor(root, data) {
         field(form,'Listing position',data,'position',{type:'number'});
     }
     url();
-    function controls(parent, list, index, render, duplicate=false) {
+    function controls(parent, list, index, render, duplicate=false, removable=true, label='item') {
         const tools=node('div'); tools.className='actions';
         const move = step => {
             const j=index+step;if(j<0||j>=list.length)return;
-            [list[index],list[j]]=[list[j],list[index]];changed();render();
+            [list[index],list[j]]=[list[j],list[index]];changed();render(step);
         };
-        tools.append(button('↑',()=>move(-1)),button('↓',()=>move(1)));
+        const up = button('↑', () => move(-1));
+        const down = button('↓', () => move(1));
+        up.setAttribute('aria-label', `Move ${label} up`);
+        down.setAttribute('aria-label', `Move ${label} down`);
+        tools.append(up, down);
         if(duplicate)tools.append(button('Duplicate',()=>{list.splice(index+1,0,structuredClone(list[index]));changed();render();}));
-        tools.append(button('Remove',()=>{list.splice(index,1);changed();render();}));
+        if (removable) tools.append(button('Remove',()=>{list.splice(index,1);changed();render();}));
         parent.append(tools);
+    }
+
+    function ticketBarFields(box, section) {
+        const pricing = node('div');
+        const showPricing = () => {
+            pricing.replaceChildren();
+            delete detailTicketFields.price;
+            if (section.price_mode === 'single') {
+                ticketField(pricing, 'Display price', 'price', detailTicketFields, listingTicketFields);
+                pricing.append(node('small', 'Enter RM98, From RM98, or a label such as Free admission.'));
+            } else if (section.price_mode === 'categories') {
+                data.ticket_offers ??= [];
+                listEditor(pricing, 'Price categories', data.ticket_offers, [
+                    ['Category name', 'name'], ['Price (RM)', 'price', {inputMode: 'decimal'}],
+                ], {name: '', price: ''}, 'Add price category');
+            }
+        };
+        field(box, 'Price display', section, 'price_mode', {
+            options: [['single', 'Single price'], ['categories', 'Price categories'], ['none', 'No price']],
+            change: showPricing,
+        });
+        showPricing();
+        box.append(pricing, node('p', 'Button labels and URLs are shared with the Listing card. Leave a URL empty to hide that button.'));
+        ticketButtons(box, detailTicketFields, listingTicketFields);
     }
     function galleryFields(box,section){
         section.photos??=[];
@@ -258,9 +299,23 @@ function initEditor(root, data) {
     };
     function renderBlocks() {
         if (!blocks) return;
+        const ticketBarOpen = blocks.querySelector('.ticket-bar-editor')?.open ?? false;
         blocks.replaceChildren();
         data.sections.forEach((section,index)=>{
             const box=node('details');box.className='block';box.open=true;
+            if (section.type === 'ticket-bar') {
+                box.classList.add('ticket-bar-editor');
+                box.open = ticketBarOpen;
+                box.append(node('summary', 'Ticket bar'));
+                controls(box, data.sections, index, step => {
+                    renderBlocks();
+                    const direction = step < 0 ? 'up' : 'down';
+                    blocks.querySelector(`.ticket-bar-editor [aria-label="Move ticket bar ${direction}"]`).focus();
+                }, false, false, 'ticket bar');
+                ticketBarFields(box, section);
+                blocks.append(box);
+                return;
+            }
             const heading=node('summary', (index+1)+'. '+(section.heading || templates[section.type] || 'Section'));
             box.append(heading);
             field(box,section.type==='original'?'Editor section label':'Section title',section,'heading',{change:v=>heading.textContent=(index+1)+'. '+v});
@@ -304,7 +359,7 @@ function initEditor(root, data) {
             controls(box,data.sections,index,renderBlocks,true);blocks.append(box);
         });
         const addBtn = document.getElementById('add-section');
-        if (addBtn) addBtn.textContent = data.sections.length?'Add section':'Add first section';
+        if (addBtn) addBtn.textContent = data.sections.some(section => section.type !== 'ticket-bar') ? 'Add section' : 'Add first section';
     }
     const picker=document.getElementById('templates');
     if (picker) {

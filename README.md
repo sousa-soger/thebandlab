@@ -25,11 +25,23 @@ php artisan serve
 
 Set `ADMIN_EMAIL` to an `@thebandlab.com` address and set a strong `ADMIN_PASSWORD` before seeding a non-local environment. The local seed falls back to `admin@thebandlab.com` and `password`; never use that password fallback in production.
 
-The `/admin` workspace is limited to active, role-authorized `@thebandlab.com` accounts. On first sign-in, each administrator must scan the setup QR code with Google Authenticator (or another compatible authenticator app) and save the displayed recovery codes. Later sign-ins require both the account password and a current authenticator code. Authenticator settings and recovery codes can be managed from `/admin/profile`.
+The `/admin` workspace is limited to active, role-authorized `@thebandlab.com` accounts. `ADMIN_BACKDOOR=true` enables the admin area. Configure the login methods separately with these settings.
+
+| Setting | Effect |
+| --- | --- |
+| `SIGN_IN=true` | Enable Google Workspace sign-in with the OAuth credentials below. |
+| `PASSWORD_LOGIN=true` | Allow account email and password sign-in. Set to `false` for Google only after verifying OAuth works. |
+| `2FA=false` | Make website authenticator enrollment optional. Set to `true` to require enrollment before entering the dashboard or Content Workspace. An omitted setting defaults to required. |
+
+After changing the production environment, run `php artisan config:cache` followed by `php artisan route:cache`. Keep at least one working sign-in method enabled. Disabling passwords without a configured Google client leaves sign-in unavailable.
+
+Users who enrolled in the website authenticator still need a code or recovery code on account password sign-in. Manage these in `/admin/profile`. Google sign-in uses Google's verification flow. The website setting does not change Workspace verification policies.
+
+For compatibility, installations with both `SIGN_IN=false` and `2FA=false` and no `PASSWORD_LOGIN` setting retain the legacy single-password login using `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Set `PASSWORD_LOGIN=true` explicitly to use individual accounts instead.
 
 ### Google Workspace sign-in
 
-The admin login includes a **Continue with Google** popup. It accepts only verified identities whose trusted Google hosted-domain claim is `thebandlab.com`. A Workspace user signing in for the first time is provisioned locally with the `content_admin` role by default, then sent through the required Google Authenticator setup. Existing local users are linked by their verified email without replacing their assigned roles.
+The **Continue with Google** popup accepts only verified identities whose trusted Google hosted-domain claim is `thebandlab.com`. A Workspace user signing in for the first time is provisioned locally with the `content_admin` role by default. Existing local users are linked by their verified email without replacing their assigned roles.
 
 Create a Google OAuth 2.0 **Web application** client and register this authorized redirect URI (replace the origin with the deployed site URL):
 

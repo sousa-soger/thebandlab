@@ -1,10 +1,12 @@
-@if (filled(config('services.google.client_id')) && filled(config('services.google.client_secret')))
+@if (config('editorial.google_login') && filled(config('services.google.client_id')) && filled(config('services.google.client_secret')))
     <div class="login-google" wire:ignore>
         @if (session('google_auth_error'))
             <p role="alert">{{ session('google_auth_error') }}</p>
         @endif
 
-        <div class="login-divider">or</div>
+        @if (config('editorial.password_login'))
+            <div class="login-divider">or</div>
+        @endif
 
         <a
             href="{{ route('admin.auth.google.redirect') }}"
@@ -47,4 +49,6 @@
             return false;
         };
     </script>
+@elseif (! config('editorial.password_login'))
+    <p role="alert">Sign-in is currently unavailable. Please contact your site administrator.</p>
 @endif

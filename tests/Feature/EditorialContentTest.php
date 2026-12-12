@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\EditorialItem;
 use App\Models\SiteImage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use Tests\TestCase;
 
 class EditorialContentTest extends TestCase
@@ -49,10 +50,14 @@ class EditorialContentTest extends TestCase
         $this->get('/performances/acg-concert')->assertSee('Borneo’s largest full-orchestra production');
     }
 
+    #[WithEnvironmentVariable('SIGN_IN', 'false')]
+    #[WithEnvironmentVariable('2FA', 'false')]
+    #[WithEnvironmentVariable('PASSWORD_LOGIN', '(null)')]
     public function test_password_only_login_uses_the_configured_password(): void
     {
-        config(['editorial.password_only' => true, 'editorial.admin_password' => 'example-test-secret',
+        config(['editorial.admin_password' => 'example-test-secret',
             'editorial.admin_email' => 'admin@thebandlab.com']);
+        $this->get('/admin/login')->assertOk()->assertDontSee('Email address')->assertSee('Password');
         \Filament\Facades\Filament::setCurrentPanel('admin');
         $login = \Livewire\Livewire::test(\App\Auth\PasswordLogin::class)
             ->assertDontSee('Email address')->assertSee('Password')

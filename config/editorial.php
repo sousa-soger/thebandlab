@@ -1,7 +1,15 @@
 <?php
 
+$googleLogin = env('SIGN_IN', true);
+$passwordLogin = env('PASSWORD_LOGIN');
+$requireAuthenticator = env('2FA', true) !== false;
+
 return [
-    'password_only' => env('SIGN_IN', true) === false && env('2FA', true) === false,
+    'google_login' => $googleLogin === true,
+    'password_login' => $passwordLogin === null || $passwordLogin === true,
+    'require_authenticator' => $requireAuthenticator,
+    // Preserve the original single-password login only for legacy configurations.
+    'password_only' => $passwordLogin === null && $googleLogin === false && ! $requireAuthenticator,
     'admin_password' => env('ADMIN_PASSWORD'),
     'admin_email' => env('ADMIN_EMAIL', 'admin@thebandlab.com'),
     'admin_enabled' => env('ADMIN_BACKDOOR', false) === true,

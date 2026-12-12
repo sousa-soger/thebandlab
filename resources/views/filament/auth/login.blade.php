@@ -32,9 +32,11 @@
                 <p>{{ $this->getSubheading() ?? (config('editorial.password_only') ? 'Enter your password to access the workspace.' : 'Use your Band Lab account to continue.') }}</p>
             </header>
 
-            {{ $this->content }}
+            @if (config('editorial.password_login'))
+                {{ $this->content }}
+            @endif
 
-            @if (! config('editorial.password_only') && blank($this->userUndertakingMultiFactorAuthentication))
+            @if (blank($this->userUndertakingMultiFactorAuthentication))
                 @include('filament.auth.google-login')
             @endif
 

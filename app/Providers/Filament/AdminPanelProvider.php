@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\Login;
+use App\Auth\PasswordLogin;
+use App\Http\Middleware\EnsureAdminEnabled;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -19,6 +22,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -36,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(true, isForced: true)
             ->maxContentWidth(Width::ScreenTwoExtraLarge)
             ->sidebarWidth('16.5rem')
-            ->login(config('editorial.password_only') ? \App\Auth\PasswordLogin::class : \App\Auth\Login::class)
+            ->login(config('editorial.password_only') ? PasswordLogin::class : Login::class)
             ->navigationGroups([
                 'Content',
                 'Inbox',
@@ -60,7 +64,7 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => view('filament.topbar-site-link')->render(),
             )
             ->authenticatedRoutes(function (Panel $panel) {
-                \Illuminate\Support\Facades\Route::middleware($panel->isMultiFactorAuthenticationRequired() ? [$panel->getMultiFactorAuthenticationRequiredMiddleware()] : [])
+                Route::middleware($panel->isMultiFactorAuthenticationRequired() ? [$panel->getMultiFactorAuthenticationRequiredMiddleware()] : [])
                     ->group(base_path('routes/workspace.php'));
             })
             ->profile()
@@ -69,7 +73,7 @@ class AdminPanelProvider extends PanelProvider
                     ->brandName('The Band Lab Admin')
                     ->codeWindow(1)
                     ->recoverable(),
-            ], isRequired: !config('editorial.password_only'))
+            ], isRequired: config('editorial.require_authenticator'))
             ->colors([
                 'primary' => Color::hex('#e1c294'),
                 'gray' => Color::Stone,
@@ -86,7 +90,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
-            ->middleware([\App\Http\Middleware\EnsureAdminEnabled::class], isPersistent: true)
+            ->middleware([EnsureAdminEnabled::class], isPersistent: true)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

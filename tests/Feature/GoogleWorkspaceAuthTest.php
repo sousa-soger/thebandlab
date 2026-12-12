@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Auth\Login;
+use App\Auth\PasswordLogin;
 use App\Models\User;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
@@ -10,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use Tests\TestCase;
 
 class GoogleWorkspaceAuthTest extends TestCase
@@ -56,6 +58,105 @@ class GoogleWorkspaceAuthTest extends TestCase
             ->assertSee('Use a recovery code instead')
             ->assertDontSee('Continue with Google');
 
+        $this->assertGuest();
+    }
+
+    #[WithEnvironmentVariable('2FA', 'false')]
+    #[WithEnvironmentVariable('PASSWORD_LOGIN', 'false')]
+    public function test_google_only_sign_in_reaches_admin_and_workspace_without_enrollment(): void
+    {
+        $this->get('/admin/login')->assertOk()
+            ->assertSee('Continue with Google')
+            ->assertDontSee('login-divider')
+            ->assertDontSee('Email address')
+            ->assertDontSee('Remember me');
+
+        Filament::setCurrentPanel('admin');
+        Livewire::test(Login::class)->call('authenticate')->assertNotFound();
+        $this->assertGuest();
+
+        Socialite::fake('google', $this->googleUser());
+        $this->get('/admin/auth/google/callback')->assertOk();
+        $this->assertAuthenticated();
+        $this->withoutVite();
+        $this->get('/admin')->assertOk();
+        $this->get('/admin/site-images')->assertOk();
+    }
+
+    #[WithEnvironmentVariable('2FA', 'false')]
+    public function test_optional_enrollment_keeps_both_methods_and_existing_password_challenges(): void
+    {
+        $this->get('/admin/login')->assertOk()->assertSee('Email address')->assertSee('Continue with Google');
+        $admin = User::firstOrFail();
+        $admin->update(['password' => 'example-test-password']);
+        $admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+        Filament::setCurrentPanel('admin');
+        Livewire::test(Login::class)
+            ->fillForm(['email' => $admin->email, 'password' => 'example-test-password'])
+            ->call('authenticate')
+            ->assertSee('Verify your identity');
+        $this->assertGuest();
+
+        Socialite::fake('google', $this->googleUser());
+        $this->get('/admin/auth/google/callback')->assertOk();
+        $this->get('/admin')->assertOk();
+    }
+
+    #[WithEnvironmentVariable('SIGN_IN', 'false')]
+    #[WithEnvironmentVariable('2FA', 'false')]
+    public function test_account_password_login_works_with_google_and_required_enrollment_off(): void
+    {
+        $this->get('/admin/login')->assertOk()->assertSee('Email address')->assertDontSee('Continue with Google');
+        $this->get('/admin/auth/google')->assertNotFound();
+        $this->get('/admin/auth/google/callback')->assertNotFound();
+
+        $admin = User::firstOrFail();
+        $admin->update(['password' => 'example-test-password']);
+        Filament::setCurrentPanel('admin');
+        Livewire::test(Login::class)
+            ->fillForm(['email' => $admin->email, 'password' => 'example-test-password'])
+            ->call('authenticate')->assertHasNoErrors();
+        $this->assertAuthenticatedAs($admin);
+        $this->get('/admin')->assertOk();
+        $this->get('/admin/profile')->assertOk()->assertSee('Authenticator app');
+    }
+
+    #[WithEnvironmentVariable('PASSWORD_LOGIN', 'false')]
+    public function test_google_only_requires_enrollment_when_enabled_and_never_falls_back_to_password(): void
+    {
+        config(['services.google.client_secret' => null]);
+        $this->get('/admin/login')->assertOk()
+            ->assertSee('Sign-in is currently unavailable')
+            ->assertDontSee('Email address')->assertDontSee('Continue with Google');
+        $this->get('/admin/auth/google/callback')->assertNotFound();
+
+        config(['services.google.client_secret' => 'google-client-secret']);
+        Socialite::fake('google', $this->googleUser());
+        $this->get('/admin/auth/google/callback')->assertOk();
+        $this->get('/admin')->assertRedirect('/admin/multi-factor-authentication/set-up');
+        $this->get('/admin/site-images')->assertRedirect('/admin/multi-factor-authentication/set-up');
+    }
+
+    #[WithEnvironmentVariable('SIGN_IN', 'false')]
+    public function test_password_sign_in_can_require_enrollment_without_google(): void
+    {
+        $this->get('/admin/login')->assertOk()->assertSee('Email address')->assertDontSee('Continue with Google');
+        $this->get('/admin/auth/google')->assertNotFound();
+        $this->actingAs(User::firstOrFail())->get('/admin')->assertRedirect('/admin/multi-factor-authentication/set-up');
+    }
+
+    #[WithEnvironmentVariable('SIGN_IN', 'false')]
+    #[WithEnvironmentVariable('PASSWORD_LOGIN', 'false')]
+    #[WithEnvironmentVariable('2FA', 'false')]
+    public function test_disabling_both_methods_does_not_enable_the_legacy_password(): void
+    {
+        $this->get('/admin/login')->assertOk()
+            ->assertSee('Sign-in is currently unavailable')
+            ->assertDontSee('Continue with Google')->assertDontSee('Password');
+        $this->get('/admin/auth/google/callback')->assertNotFound();
+        Filament::setCurrentPanel('admin');
+        Livewire::test(Login::class)->call('authenticate')->assertNotFound();
+        Livewire::test(PasswordLogin::class)->call('authenticate')->assertNotFound();
         $this->assertGuest();
     }
 

@@ -19,6 +19,8 @@
     </source>
     <php>
         <env name="SIGN_IN" value="(true)" force="true"/>
+        <env name="PASSWORD_LOGIN" value="(true)" force="true"/>
+        <env name="2FA" value="(true)" force="true"/>
         <env name="ADMIN_BACKDOOR" value="(true)" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

@@ -33,7 +33,7 @@
           <p class="leading-[normal]">Cart</p>
         </a>
         @endif
-        <a class="bg-[#ededea] content-stretch flex items-center min-h-[44px] px-[18px] py-[12px] relative shrink-0 whitespace-nowrap" href="/book-us"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#0b0b0b]">[ Book us ]</span></a>
+        <a class="bg-[#ededea] content-stretch flex items-center min-h-[44px] px-[18px] py-[12px] relative shrink-0 whitespace-nowrap" href="/contact"><span class="text-[12px] font-semibold tracking-[1.2px] uppercase text-[#0b0b0b]">[ Contact ]</span></a>
         <button type="button" class="site-menu-toggle" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>Menu</button>
       </div>
     </header>

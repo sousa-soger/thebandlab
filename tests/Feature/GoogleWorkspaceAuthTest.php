@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Auth\Login;
 use App\Models\User;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class GoogleWorkspaceAuthTest extends TestCase
@@ -30,8 +34,29 @@ class GoogleWorkspaceAuthTest extends TestCase
     {
         $this->get('/admin/login')
             ->assertOk()
+            ->assertSee('assets/workspace/login.css')
+            ->assertSee('Back to website')
             ->assertSee('Continue with Google')
             ->assertSee('@thebandlab.com');
+    }
+
+    public function test_login_moves_from_password_to_authenticator_without_google_button(): void
+    {
+        Filament::setCurrentPanel('admin');
+        $user = User::firstOrFail();
+        $user->update(['password' => 'example-test-password']);
+        $user->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+
+        Livewire::test(Login::class)
+            ->assertSee('Continue with Google')
+            ->fillForm(['email' => $user->email, 'password' => 'example-test-password'])
+            ->call('authenticate')
+            ->assertHasNoErrors()
+            ->assertSee('Verify your identity')
+            ->assertSee('Use a recovery code instead')
+            ->assertDontSee('Continue with Google');
+
+        $this->assertGuest();
     }
 
     public function test_google_redirect_opens_the_workspace_account_chooser(): void
@@ -145,6 +170,12 @@ class GoogleWorkspaceAuthTest extends TestCase
         $this->get('/admin/auth/google')
             ->assertOk()
             ->assertSessionHas('google_auth_error');
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('Email address')
+            ->assertDontSee('Continue with Google')
+            ->assertDontSee('Google OAuth client ID');
     }
 
     /**

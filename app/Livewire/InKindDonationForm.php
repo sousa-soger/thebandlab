@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Livewire\Concerns\GuardsPublicSubmissions;
 use App\Models\InKindDonation;
 use App\Notifications\SubmissionReceived;
-use Illuminate\Support\Facades\Notification;
 use Livewire\Component;
 
 class InKindDonationForm extends Component
@@ -66,9 +65,16 @@ class InKindDonationForm extends Component
             'consent_at' => now(),
         ]);
 
-        Notification::route('mail', config('mail.admin_address'))->notify(
-            new SubmissionReceived('New in-kind donation offer', $donation->first_name.' offered '.str_replace('_', ' ', $donation->donation_type).'.', url('/admin/in-kind-donations')),
-        );
+        (new SubmissionReceived(
+            'New in-kind donation offer',
+            $donation->first_name.' offered '.str_replace('_', ' ', $donation->donation_type).'.',
+            url('/admin/in-kind-donations'),
+        ))->sendTo($donation, 'In-kind donation', 'Team', config('mail.admin_address'));
+
+        (new SubmissionReceived(
+            'We received your donation offer',
+            'Thank you for supporting The Band Lab. We’ve received your donation offer. Our team will review it and contact you to discuss the next steps.',
+        ))->sendTo($donation, 'In-kind donation', 'Visitor', $donation->email);
 
         $this->reset();
         $this->donationType = 'instrument';

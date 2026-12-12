@@ -34,16 +34,6 @@
                         <a class="action action-outline" href="{{ route('editorial.programmes') }}">[ Join a Programme ]</a>
                         <a class="action action-outline" href="{{ route('editorial.concerts') }}">[ Upcoming Concerts ]</a>
                     </div>
-                    @if(now('Asia/Kuching')->lte('2026-12-18 23:59:59'))
-                        <div class="hero-christmas" aria-label="Featured upcoming concert">
-                            <p class="hero-christmas-meta">18 Dec 2026 · Pullman Kuching · From RM98</p>
-                            <p class="hero-christmas-title"><a href="/performances/enchanted-christmas">An Enchanted Christmas</a></p>
-                            <div class="hero-christmas-actions">
-                                <a class="action action-primary" href="https://t2u.asia/e/50852" target="_blank" rel="noopener" data-track="buy_tickets">[ Buy tickets ]</a>
-                                <a class="action action-outline" href="https://t2u.asia/e/52940" target="_blank" rel="noopener" data-track="gift_a_seat">[ Gift a seat to a child ]</a>
-                            </div>
-                        </div>
-                    @endif
                 </div>
 
                 <div class="hero-art">

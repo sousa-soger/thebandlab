@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\GuardsPublicSubmissions;
 use App\Models\NewsletterSubscriber;
+use App\Notifications\SubmissionReceived;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
@@ -33,7 +34,7 @@ class NewsletterForm extends Component
             'website' => ['max:0'],
         ]);
 
-        NewsletterSubscriber::query()->updateOrCreate(
+        $subscriber = NewsletterSubscriber::query()->updateOrCreate(
             ['email' => $validated['email']],
             [
                 'name' => $validated['name'],
@@ -43,6 +44,13 @@ class NewsletterForm extends Component
                 'unsubscribed_at' => null,
             ],
         );
+
+        if ($subscriber->wasRecentlyCreated || $subscriber->wasChanged(['status', 'unsubscribed_at'])) {
+            (new SubmissionReceived(
+                'You’re on The Band Lab mailing list',
+                'Thanks for signing up. We’ll send concert announcements and programme updates to this address.',
+            ))->sendTo($subscriber, 'Newsletter', 'Visitor', $subscriber->email);
+        }
 
         $this->reset(['name', 'email', 'consent', 'website']);
         $this->submitted = true;

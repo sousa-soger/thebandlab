@@ -7,7 +7,6 @@ use App\Models\ContactSubmission;
 use App\Models\NewsletterSubscriber;
 use App\Notifications\GalaPlannerSent;
 use App\Notifications\SubmissionReceived;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
@@ -38,7 +37,7 @@ class GalaPlannerForm extends Component
             'website' => ['max:0'],
         ]);
 
-        ContactSubmission::create([
+        $submission = ContactSubmission::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'subject' => 'Gala Music Planner request',
@@ -57,17 +56,13 @@ class GalaPlannerForm extends Component
             ],
         );
 
-        Notification::route('mail', $validated['email'])->notify(
-            new GalaPlannerSent($validated['name']),
-        );
+        (new GalaPlannerSent)->sendTo($submission, 'Gala planner', 'Visitor', $validated['email']);
 
-        Notification::route('mail', config('mail.contact_address'))->notify(
-            new SubmissionReceived(
-                'Gala Music Planner requested',
-                "{$validated['name']} ({$validated['email']}) requested the Gala Music Planner.",
-                url('/admin/contact-submissions'),
-            ),
-        );
+        (new SubmissionReceived(
+            'Gala Music Planner requested',
+            "{$validated['name']} ({$validated['email']}) requested the Gala Music Planner.",
+            url('/admin/contact-submissions'),
+        ))->sendTo($submission, 'Gala planner', 'Team', config('mail.contact_address'));
 
         $this->reset(['name', 'email', 'eventDate', 'consent', 'website']);
         $this->submitted = true;

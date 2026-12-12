@@ -108,8 +108,8 @@
             <a href="https://wa.me/60166924298" class="relative shrink-0 text-[#ededea] uppercase">
               WhatsApp
             </a>
-            <a href="mailto:contact@thebandlab.com" class="relative shrink-0 text-[#ededea]">
-              contact@thebandlab.com
+            <a href="/contact" class="relative shrink-0 text-[#ededea] uppercase">
+              Email
             </a>
           </div>
         </div>

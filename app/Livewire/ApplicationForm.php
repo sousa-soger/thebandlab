@@ -6,7 +6,6 @@ use App\Livewire\Concerns\GuardsPublicSubmissions;
 use App\Models\Application;
 use App\Models\Lab;
 use App\Notifications\SubmissionReceived;
-use Illuminate\Support\Facades\Notification;
 use Livewire\Component;
 
 class ApplicationForm extends Component
@@ -80,13 +79,16 @@ class ApplicationForm extends Component
             'consent_at' => now(),
         ]);
 
-        Notification::route('mail', config('mail.contact_address'))->notify(
-            new SubmissionReceived('New participation application', $application->first_name.' applied as '.str_replace('_', ' ', $application->application_type).'.', url('/admin/applications')),
-        );
+        (new SubmissionReceived(
+            'New participation application',
+            $application->first_name.' applied as '.str_replace('_', ' ', $application->application_type).'.',
+            url('/admin/applications'),
+        ))->sendTo($application, 'Application', 'Team', config('mail.contact_address'));
 
-        Notification::route('mail', $application->email)->notify(
-            new SubmissionReceived('We received your application', 'The Band Lab team will review your application and contact you with the next steps.'),
-        );
+        (new SubmissionReceived(
+            'We received your application',
+            'Thank you for applying to The Band Lab. We’ve received your application and will be in touch about the next steps after we review it.',
+        ))->sendTo($application, 'Application', 'Visitor', $application->email);
 
         $type = $this->applicationType;
         $this->reset();

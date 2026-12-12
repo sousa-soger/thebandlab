@@ -160,26 +160,19 @@ class PublicSiteTest extends TestCase
         $this->get('/admin/multi-factor-authentication/set-up')->assertRedirect('/admin/login');
     }
 
-    public function test_p1_home_has_no_noindex_hides_shop_and_toggles_christmas_callout_by_date(): void
+    public function test_p1_home_is_indexable_and_omits_shop_and_christmas_promo(): void
     {
-        \Illuminate\Support\Carbon::setTestNow('2026-12-10 12:00:00');
-        try {
-            $this->get('/')
-                ->assertOk()
-                ->assertDontSee('noindex')
-                ->assertDontSee('[Year]')
-                ->assertSee('2025')
-                ->assertSee('An Enchanted Christmas')
-                ->assertSee('From RM98')
-                ->assertSee('https://t2u.asia/e/50852')
-                ->assertSee('https://t2u.asia/e/52940')
-                ->assertDontSee('/shop', false);
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-10 12:00:00'));
 
-            \Illuminate\Support\Carbon::setTestNow('2026-12-19 00:00:01');
-            $this->get('/')->assertOk()->assertDontSee('hero-christmas');
-        } finally {
-            \Illuminate\Support\Carbon::setTestNow();
-        }
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('noindex')
+            ->assertDontSee('[Year]')
+            ->assertSee('2025')
+            ->assertSeeInOrder(['[ Book a Performance ]', '[ Join a Programme ]', '[ Upcoming Concerts ]'])
+            ->assertDontSee('hero-christmas')
+            ->assertDontSee('Featured upcoming concert')
+            ->assertDontSee('/shop', false);
     }
 
     public function test_p1_hidden_shop_is_noindexed_and_christmas_ticket_buttons_are_prominent(): void
@@ -229,7 +222,7 @@ class PublicSiteTest extends TestCase
             ->assertSee('Persatuan Wind Orkestra Kuching')
             ->assertSee('The Band Lab Kuching')
             ->assertSee('BreadcrumbList')
-            ->assertSee('[ Book us ]')
+            ->assertSee('[ Contact ]')
             ->assertDontSee('<span class="orbit-surface"><img', false);
 
         $this->get('/home')
@@ -288,6 +281,9 @@ class PublicSiteTest extends TestCase
             ->assertSee('data-application-type="paid_performer"', false);
         $this->get('/contact')
             ->assertOk()
+            ->assertSeeInOrder(['href="/book-us"', 'Book Us', 'data-section="Actions"', 'href="/contact"', '[ Contact ]'], false)
+            ->assertDontSee('[ Book us ]')
+            ->assertSeeInOrder(['Column/Follow & reach us', 'WhatsApp', 'href="/contact"', 'Email'], false)
             ->assertSee('Message us on WhatsApp for alerts')
             ->assertDontSee('data-whatsapp-number', false);
     }

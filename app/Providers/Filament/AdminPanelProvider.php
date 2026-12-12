@@ -7,12 +7,13 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -29,15 +30,35 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('The Band Lab')
-            ->login(config('editorial.password_only') ? \App\Auth\PasswordLogin::class : \Filament\Auth\Pages\Login::class)
-            ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
-                fn (): string => config('editorial.password_only') ? '' : view('filament.auth.google-login')->render(),
-            )
+            ->brandLogo(fn () => view('filament.brand-logo'))
+            ->brandLogoHeight('1.75rem')
+            ->favicon(asset('favicon.ico'))
+            ->darkMode(true, isForced: true)
+            ->maxContentWidth(Width::ScreenTwoExtraLarge)
+            ->sidebarWidth('16.5rem')
+            ->login(config('editorial.password_only') ? \App\Auth\PasswordLogin::class : \App\Auth\Login::class)
+            ->navigationGroups([
+                'Content',
+                'Inbox',
+                'Settings',
+            ])
             ->navigationItems([
-                \Filament\Navigation\NavigationItem::make('Content workspace')->url(fn () => route('filament.admin.workspace.index'))
+                NavigationItem::make('Content workspace')
+                    ->url(fn () => route('filament.admin.workspace.index'))
+                    ->group('Content')
+                    ->sort(1)
                     ->icon('heroicon-o-photo'),
             ])
+            ->renderHook(
+                PanelsRenderHook::STYLES_AFTER,
+                fn (): string => request()->routeIs('filament.admin.auth.login')
+                    ? ''
+                    : '<link rel="stylesheet" href="'.e(asset('assets/workspace/admin.css')).'?v='.substr(hash_file('sha256', public_path('assets/workspace/admin.css')), 0, 16).'">',
+            )
+            ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn (): string => view('filament.topbar-site-link')->render(),
+            )
             ->authenticatedRoutes(function (Panel $panel) {
                 \Illuminate\Support\Facades\Route::middleware($panel->isMultiFactorAuthenticationRequired() ? [$panel->getMultiFactorAuthenticationRequiredMiddleware()] : [])
                     ->group(base_path('routes/workspace.php'));
@@ -50,7 +71,12 @@ class AdminPanelProvider extends PanelProvider
                     ->recoverable(),
             ], isRequired: !config('editorial.password_only'))
             ->colors([
-                'primary' => Color::Gray,
+                'primary' => Color::hex('#e1c294'),
+                'gray' => Color::Stone,
+                'danger' => Color::Rose,
+                'success' => Color::Emerald,
+                'warning' => Color::Amber,
+                'info' => Color::Sky,
             ])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -59,9 +85,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->widgets([])
             ->middleware([\App\Http\Middleware\EnsureAdminEnabled::class], isPersistent: true)
             ->middleware([
                 EncryptCookies::class,

@@ -5,9 +5,8 @@ namespace App\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
-class SubmissionReceived extends Notification implements ShouldQueue
+class SubmissionReceived extends SubmissionNotification implements ShouldQueue
 {
     use Queueable;
 
@@ -17,22 +16,17 @@ class SubmissionReceived extends Notification implements ShouldQueue
         public readonly ?string $actionUrl = null,
     ) {}
 
-    public function via(object $notifiable): array
+    protected function message(): MailMessage
     {
-        return ['mail'];
-    }
-
-    public function toMail(object $notifiable): MailMessage
-    {
-        $message = (new MailMessage)
-            ->subject($this->heading)
-            ->greeting($this->heading)
-            ->line($this->summary);
-
-        if ($this->actionUrl) {
-            $message->action('Review submission', $this->actionUrl);
+        if ($this->actionUrl === null) {
+            return $this->acknowledgement($this->heading, $this->summary);
         }
 
-        return $message->line('This message was sent by The Band Lab website.');
+        return (new MailMessage)
+            ->subject($this->heading)
+            ->greeting($this->heading)
+            ->line($this->summary)
+            ->action('Review submission', $this->actionUrl)
+            ->line('This message was sent by The Band Lab website.');
     }
 }

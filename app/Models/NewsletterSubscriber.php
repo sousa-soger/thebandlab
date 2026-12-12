@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSubmissionEmails;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class NewsletterSubscriber extends Model
 {
-    use HasFactory;
+    use HasFactory, HasSubmissionEmails;
 
     protected $guarded = [];
 

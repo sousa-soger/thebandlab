@@ -17,35 +17,46 @@ use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class LabResource extends Resource
 {
     protected static ?string $model = Lab::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMusicalNote;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
+
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                Select::make('code')
-                    ->options(LabCode::class)
-                    ->required(),
-                TextInput::make('name')
-                    ->required(),
-                TextInput::make('slug')
-                    ->required(),
-                TextInput::make('display_order')
-                    ->required()
-                    ->numeric()
-                    ->default(0),
-                Toggle::make('is_active')
-                    ->required(),
+                Section::make('Lab details')
+                    ->columns(2)
+                    ->schema([
+                        Select::make('code')
+                            ->options(LabCode::class)
+                            ->required(),
+                        TextInput::make('name')
+                            ->required(),
+                        TextInput::make('slug')
+                            ->required(),
+                        TextInput::make('display_order')
+                            ->required()
+                            ->numeric()
+                            ->default(0),
+                        Toggle::make('is_active')
+                            ->required(),
+                    ]),
             ]);
     }
 
@@ -53,38 +64,50 @@ class LabResource extends Resource
     {
         return $schema
             ->components([
-                TextEntry::make('code')
-                    ->badge(),
-                TextEntry::make('name'),
-                TextEntry::make('slug'),
-                TextEntry::make('display_order')
-                    ->numeric(),
-                IconEntry::make('is_active')
-                    ->boolean(),
-                TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                Section::make('Lab details')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('code')
+                            ->badge(),
+                        TextEntry::make('name'),
+                        TextEntry::make('slug')
+                            ->fontFamily('mono')
+                            ->copyable(),
+                        TextEntry::make('display_order')
+                            ->numeric(),
+                        IconEntry::make('is_active')
+                            ->boolean(),
+                        TextEntry::make('created_at')
+                            ->dateTime()
+                            ->placeholder('-'),
+                        TextEntry::make('updated_at')
+                            ->dateTime()
+                            ->placeholder('-'),
+                    ]),
             ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('display_order')
             ->columns([
                 TextColumn::make('code')
                     ->badge()
                     ->searchable(),
                 TextColumn::make('name')
+                    ->weight('medium')
                     ->searchable(),
                 TextColumn::make('slug')
+                    ->fontFamily('mono')
+                    ->color('gray')
                     ->searchable(),
                 TextColumn::make('display_order')
+                    ->label('Order')
                     ->numeric()
                     ->sortable(),
                 IconColumn::make('is_active')
+                    ->label('Active')
                     ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -96,18 +119,21 @@ class LabResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                TernaryFilter::make('is_active')
+                    ->label('Active status'),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->slideOver(),
+                EditAction::make()->slideOver(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->emptyStateHeading('No labs configured')
+            ->emptyStateDescription('Create an ensemble lab to route applications and enquiries.');
     }
 
     public static function getPages(): array

@@ -1,5 +1,5 @@
 <form wire:submit="submit" class="editorial-compact-form">
-    @if ($submitted)
+    @if ($submitted && $variant !== 'editorial')
         <p role="status">{{ $confirmationMessage ?: 'Message received. The Band Lab will follow up with you.' }}</p>
     @else
         <div class="form-honeypot" aria-hidden="true"><label>Website <input wire:model="website" tabindex="-1" autocomplete="off"></label></div>

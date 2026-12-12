@@ -65,6 +65,13 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // The mail log transport writes at debug level even in production.
+        'mail' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/laravel.log'),
+            'level' => 'debug',
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

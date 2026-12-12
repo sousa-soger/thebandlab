@@ -35,7 +35,7 @@ main { overflow-x: clip; }
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: 1fr;
     min-height: clamp(740px, 66vw, 1120px);
 }
 
@@ -130,7 +130,7 @@ main { overflow-x: clip; }
     color: #ededea;
 }
 
-.hero h1, .hero-actions, .hero-christmas-meta, .hero-christmas-title {
+.hero h1, .hero-actions {
     text-transform: uppercase;
 }
 
@@ -182,30 +182,6 @@ main { overflow-x: clip; }
 
 .action-outline { border-color: currentColor; font-weight: 600; }
 .hero a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.hero-christmas {
-    margin-top: clamp(20px, 2.2vw, 32px);
-    padding: 16px 20px;
-    border: 1px solid rgba(201, 174, 130, .45);
-    background: rgba(11, 11, 11, .72);
-    max-width: 520px;
-}
-.hero-christmas-meta {
-    margin: 0;
-    color: #c9ae82;
-    font-size: 11px;
-    letter-spacing: .12em;
-}
-.hero-christmas-title {
-    margin: 6px 0 12px;
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -.01em;
-}
-.hero-christmas-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 12px;
-}
 
 .hero-art {
     container-type: size;
@@ -424,9 +400,18 @@ main { overflow-x: clip; }
     letter-spacing: -.03em;
 }
 
+/* Keep the rotating tiles clear of the last line of the headline. */
+@media (760px < width < 1900px) {
+    .scene { --radius: 41cqw; --art-center: 58%; }
+}
+
 @media (760px < width <= 1200px) {
     .scene { --orbit-lift: 44px; }
     .hero-portrait { left: min(74%, calc(108% - min(49cqw, 45cqh))); width: min(98cqw, 90cqh); }
+}
+
+@media (760px < width < 920px) {
+    .hero-actions { max-width: 80%; }
 }
 
 @media (max-width: 760px) {

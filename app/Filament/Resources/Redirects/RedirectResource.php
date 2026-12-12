@@ -15,32 +15,43 @@ use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class RedirectResource extends Resource
 {
     protected static ?string $model = Redirect::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
-                TextInput::make('source_path')
-                    ->required(),
-                TextInput::make('destination_path')
-                    ->required(),
-                TextInput::make('status_code')
-                    ->required()
-                    ->numeric()
-                    ->default(301),
-                Toggle::make('is_active')
-                    ->required(),
+                Section::make('Redirect rule')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('source_path')
+                            ->required(),
+                        TextInput::make('destination_path')
+                            ->required(),
+                        TextInput::make('status_code')
+                            ->required()
+                            ->numeric()
+                            ->default(301),
+                        Toggle::make('is_active')
+                            ->required(),
+                    ]),
             ]);
     }
 
@@ -48,33 +59,50 @@ class RedirectResource extends Resource
     {
         return $schema
             ->components([
-                TextEntry::make('source_path'),
-                TextEntry::make('destination_path'),
-                TextEntry::make('status_code')
-                    ->numeric(),
-                IconEntry::make('is_active')
-                    ->boolean(),
-                TextEntry::make('created_at')
-                    ->dateTime()
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                Section::make('Redirect rule')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('source_path')
+                            ->fontFamily('mono')
+                            ->copyable(),
+                        TextEntry::make('destination_path')
+                            ->fontFamily('mono')
+                            ->copyable(),
+                        TextEntry::make('status_code')
+                            ->badge()
+                            ->color(fn (int|string|null $state): string => (int) $state === 301 ? 'info' : 'warning'),
+                        IconEntry::make('is_active')
+                            ->boolean(),
+                        TextEntry::make('created_at')
+                            ->dateTime()
+                            ->placeholder('-'),
+                        TextEntry::make('updated_at')
+                            ->dateTime()
+                            ->placeholder('-'),
+                    ]),
             ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('source_path')
+                    ->fontFamily('mono')
+                    ->copyable()
                     ->searchable(),
                 TextColumn::make('destination_path')
+                    ->fontFamily('mono')
+                    ->color('gray')
                     ->searchable(),
                 TextColumn::make('status_code')
-                    ->numeric()
+                    ->label('Code')
+                    ->badge()
+                    ->color(fn (int|string|null $state): string => (int) $state === 301 ? 'info' : 'warning')
                     ->sortable(),
                 IconColumn::make('is_active')
+                    ->label('Active')
                     ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -86,18 +114,21 @@ class RedirectResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                TernaryFilter::make('is_active')
+                    ->label('Active status'),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->slideOver(),
+                EditAction::make()->slideOver(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->emptyStateHeading('No redirects configured')
+            ->emptyStateDescription('Add a URL redirect rule to preserve legacy links.');
     }
 
     public static function getPages(): array

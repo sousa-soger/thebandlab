@@ -1,0 +1,656 @@
+@font-face {
+    font-family: "TBL Montserrat";
+    src: url("../v2/montserrat.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* Scope strictly away from /admin/login so the login page remains untouched */
+html.fi:not(:has(.tbl-login)) {
+    --tbl-bg: #111110;
+    --tbl-surface: #181816;
+    --tbl-surface-alt: #1d1c1a;
+    --tbl-well: #1b1b1a;
+    --tbl-hover: #242320;
+    --tbl-border: #2e2d2a;
+    --tbl-rule: #3b3a37;
+    --tbl-rule-hover: #686762;
+    --tbl-ink: #f7f5f0;
+    --tbl-ink-soft: #e7e5de;
+    --tbl-muted: #aba9a4;
+    --tbl-gold: #e1c294;
+    --tbl-gold-hover: #edcfa4;
+    --tbl-gold-ink: #191711;
+    --tbl-gold-halo: #e1c2941a;
+    --tbl-danger: #ed9182;
+    --tbl-danger-soft: #ffaaa0;
+    --tbl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    color-scheme: dark;
+    background-color: var(--tbl-bg);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-body {
+    background-color: var(--tbl-bg);
+    color: var(--tbl-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Brand mark */
+html.fi:not(:has(.tbl-login)) .tbl-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--tbl-ink);
+    white-space: nowrap;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-brand svg {
+    flex-shrink: 0;
+    color: var(--tbl-gold);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-brand-name {
+    font: 700 0.8125rem/1 "TBL Montserrat", sans-serif;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+/* Topbar */
+html.fi:not(:has(.tbl-login)) .fi-topbar {
+    background-color: #161614eb;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--tbl-border);
+    box-shadow: none;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-topbar-links {
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+@media (min-width: 640px) {
+    html.fi:not(:has(.tbl-login)) .tbl-topbar-links {
+        display: inline-flex;
+    }
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-topbar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.4375rem 0.75rem;
+    border: 1px solid var(--tbl-border);
+    border-radius: 0.5rem;
+    background-color: var(--tbl-well);
+    color: var(--tbl-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: border-color 160ms var(--tbl-ease-out), background-color 160ms var(--tbl-ease-out), color 160ms var(--tbl-ease-out), transform 160ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-topbar-link--muted {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--tbl-muted);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-topbar-link:hover {
+    border-color: var(--tbl-rule-hover);
+    background-color: var(--tbl-hover);
+    color: var(--tbl-gold);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-topbar-link:active {
+    transform: scale(0.98);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-topbar-link:focus-visible {
+    outline: 2px solid var(--tbl-gold);
+    outline-offset: 2px;
+}
+
+/* Sidebar */
+html.fi:not(:has(.tbl-login)) .fi-sidebar {
+    background-color: #161614;
+    border-inline-end: 1px solid var(--tbl-border);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-body-has-topbar .fi-sidebar-header {
+    background-color: #161614;
+    border-bottom: 1px solid var(--tbl-border);
+    box-shadow: none;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-nav {
+    padding-inline: 1rem;
+    padding-block: 1.375rem;
+    gap: 1.375rem;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-nav-groups {
+    margin-inline: 0;
+    gap: 1.375rem;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-group-btn {
+    padding: 0.25rem 0.625rem;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-group-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8e8c87;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item-btn {
+    padding: 0.5625rem 0.75rem;
+    border-radius: 0.4375rem;
+    transition: background-color 160ms var(--tbl-ease-out), color 160ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item-label {
+    color: var(--tbl-muted);
+    font-weight: 500;
+    transition: color 160ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item-btn > .fi-icon {
+    color: #8e8c87;
+    transition: color 160ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible {
+    background-color: var(--tbl-hover);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover .fi-sidebar-item-label {
+    color: var(--tbl-ink);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: #23221f;
+    box-shadow: inset 0 0 0 1px #ffffff12;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--tbl-gold);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: var(--tbl-ink);
+    font-weight: 550;
+}
+
+/* Main Content & Page Header */
+html.fi:not(:has(.tbl-login)) .fi-main {
+    padding-bottom: 4rem;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-page-header-main-ctn {
+    row-gap: 1.5rem;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-header-heading {
+    color: var(--tbl-ink);
+    font-weight: 550;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-header-subheading {
+    color: var(--tbl-muted);
+    font-size: 0.9375rem;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-breadcrumbs-item-label,
+html.fi:not(:has(.tbl-login)) .fi-breadcrumbs-item-separator {
+    color: var(--tbl-muted);
+}
+
+/* Welcome Studio Banner Widget */
+html.fi:not(:has(.tbl-login)) .tbl-welcome {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    padding: clamp(1.375rem, 2.5vw, 2rem);
+    border: 1px solid var(--tbl-border);
+    border-top: 2px solid var(--tbl-gold);
+    border-radius: 0.75rem;
+    background:
+        radial-gradient(600px 220px at 95% 0%, #e1c29414, transparent 70%),
+        var(--tbl-surface);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-copy {
+    max-width: 44rem;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--tbl-gold);
+    font: 700 0.6875rem/1.2 "TBL Montserrat", sans-serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-title {
+    margin: 0;
+    color: var(--tbl-ink);
+    font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+    font-weight: 550;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-title em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--tbl-gold);
+    letter-spacing: -0.02em;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-summary {
+    margin: 0.625rem 0 0;
+    color: var(--tbl-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-summary strong {
+    color: var(--tbl-ink-soft);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 160ms var(--tbl-ease-out), border-color 160ms var(--tbl-ease-out), color 160ms var(--tbl-ease-out), transform 160ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-btn--primary {
+    background-color: var(--tbl-gold);
+    color: var(--tbl-gold-ink);
+    border: 1px solid var(--tbl-gold);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-btn--primary:hover {
+    background-color: var(--tbl-gold-hover);
+    border-color: var(--tbl-gold-hover);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-btn--secondary {
+    background-color: var(--tbl-well);
+    color: var(--tbl-ink-soft);
+    border: 1px solid var(--tbl-rule);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-btn--secondary:hover {
+    background-color: var(--tbl-hover);
+    border-color: var(--tbl-rule-hover);
+    color: var(--tbl-ink);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-btn:active {
+    transform: scale(0.98);
+}
+
+html.fi:not(:has(.tbl-login)) .tbl-welcome-btn:focus-visible {
+    outline: 2px solid var(--tbl-gold);
+    outline-offset: 2px;
+}
+
+/* Cards, Sections, Stats */
+html.fi:not(:has(.tbl-login)) .fi-section:not(.fi-section-not-contained):not(.fi-aside),
+html.fi:not(:has(.tbl-login)) .fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+html.fi:not(:has(.tbl-login)) .fi-wi-stats-overview-stat,
+html.fi:not(:has(.tbl-login)) .fi-ta-ctn,
+html.fi:not(:has(.tbl-login)) .fi-simple-main {
+    background-color: var(--tbl-surface);
+    border: 1px solid var(--tbl-border);
+    border-radius: 0.75rem;
+    box-shadow: none;
+    --tw-ring-color: transparent;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-wi-stats-overview-stat {
+    transition: border-color 180ms var(--tbl-ease-out), transform 180ms var(--tbl-ease-out), background-color 180ms var(--tbl-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html.fi:not(:has(.tbl-login)) a.fi-wi-stats-overview-stat:hover {
+        border-color: var(--tbl-rule-hover);
+        background-color: #1c1b19;
+        transform: translateY(-1px);
+    }
+}
+
+html.fi:not(:has(.tbl-login)) .fi-wi-stats-overview-stat-value {
+    color: var(--tbl-ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-wi-stats-overview-stat-label {
+    color: var(--tbl-muted);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-section.fi-section-has-header:not(.fi-collapsed) > .fi-section-content-ctn,
+html.fi:not(:has(.tbl-login)) .fi-section > .fi-section-content-ctn > .fi-section-footer {
+    border-color: var(--tbl-border);
+}
+
+/* Tables */
+html.fi:not(:has(.tbl-login)) .fi-ta-ctn .fi-ta-header,
+html.fi:not(:has(.tbl-login)) .fi-ta-ctn .fi-ta-header-toolbar,
+html.fi:not(:has(.tbl-login)) .fi-ta-ctn .fi-pagination {
+    border-color: var(--tbl-border);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-table {
+    --tw-divide-opacity: 1;
+    border-color: var(--tbl-border);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-table > thead > tr {
+    background-color: var(--tbl-surface-alt);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-header-cell-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tbl-muted);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-table > tbody > tr {
+    border-color: var(--tbl-border);
+    transition: background-color 140ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-table > tbody > tr:hover {
+    background-color: #21201d;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-text-item {
+    color: var(--tbl-ink-soft);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-ta-text-description {
+    color: var(--tbl-muted);
+}
+
+/* Modals & Slide-overs */
+html.fi:not(:has(.tbl-login)) .fi-modal-window {
+    background-color: var(--tbl-surface);
+    border: 1px solid var(--tbl-border);
+    box-shadow: 0 24px 64px #00000099;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-modal-header,
+html.fi:not(:has(.tbl-login)) .fi-modal-footer {
+    border-color: var(--tbl-border);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-modal-heading {
+    color: var(--tbl-ink);
+    letter-spacing: -0.025em;
+}
+
+/* Dropdown panels (Filament menus, column manager, bulk actions) */
+html.fi:not(:has(.tbl-login)) .fi-dropdown-panel {
+    background-color: #1a1917;
+    border: 1px solid var(--tbl-rule);
+    box-shadow: 0 18px 42px #00000080;
+    --tw-ring-color: transparent;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-dropdown-list-item:hover,
+html.fi:not(:has(.tbl-login)) .fi-dropdown-list-item:focus-visible {
+    background-color: var(--tbl-hover);
+}
+
+/* Forms & Inputs matching login.css */
+html.fi:not(:has(.tbl-login)) .fi-fo-field-label-content {
+    color: var(--tbl-ink-soft);
+    font-weight: 500;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-fo-field-label-required-mark {
+    color: var(--tbl-gold);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-input-wrp,
+html.fi:not(:has(.tbl-login)) .fi-one-time-code-input-digit {
+    border: 1px solid var(--tbl-rule);
+    border-radius: 0.5rem;
+    background-color: var(--tbl-well);
+    box-shadow: none;
+    --tw-ring-color: transparent;
+    transition: border-color 160ms var(--tbl-ease-out), box-shadow 160ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-input-wrp:hover {
+    border-color: var(--tbl-rule-hover);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-input-wrp:focus-within,
+html.fi:not(:has(.tbl-login)) .fi-one-time-code-input-digit:focus {
+    border-color: var(--tbl-gold);
+    box-shadow: 0 0 0 3px var(--tbl-gold-halo);
+    --tw-ring-color: transparent;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-input-wrp.fi-invalid {
+    border-color: var(--tbl-danger);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-fo-field-wrp-error-message {
+    color: var(--tbl-danger-soft);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-input {
+    color: var(--tbl-ink);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-input::placeholder {
+    color: #94938e;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-checkbox-input {
+    border-radius: 0.25rem;
+    background-color: var(--tbl-well);
+    box-shadow: inset 0 0 0 1px #706e67;
+    cursor: pointer;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-checkbox-input:checked {
+    background-color: var(--tbl-gold);
+    color: #151410;
+    box-shadow: none;
+}
+
+/* Mandatory /programmes#join Dropdown (<select>) Styling */
+html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]) {
+    appearance: none;
+    color-scheme: dark;
+    min-height: 42px;
+    border: 1px solid #999;
+    border-radius: 0;
+    padding: 9px 36px 9px 14px;
+    color: #f5f5f5;
+    background: #151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='m3 5 4 4 4-4' fill='none' stroke='%23f5f5f5' stroke-width='1.5'/%3E%3C/svg%3E") right 14px center / 14px no-repeat;
+}
+
+html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+@supports (appearance: base-select) and (selector(::picker(select))) {
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]),
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size])::picker(select) {
+        appearance: base-select;
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-image: none;
+        padding-inline: 14px;
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size])::picker-icon {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border: solid currentColor;
+        border-width: 0 1.5px 1.5px 0;
+        transform: rotate(45deg);
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]):open::picker-icon {
+        transform: rotate(225deg);
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size])::picker(select) {
+        margin-block: 5px;
+        padding: 3px 0;
+        border: 1px solid #666;
+        border-radius: 4px;
+        background: #151515;
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]) option {
+        display: flex;
+        align-items: center;
+        min-height: 42px;
+        padding: 8px 14px;
+        font: inherit;
+        color: #f5f5f5;
+        background: #151515;
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]) option:checked {
+        background: #f5f5f5;
+        color: #111;
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]) option:is(:hover, :focus-visible) {
+        outline: 1px solid currentColor;
+        outline-offset: -1px;
+    }
+
+    html.fi:not(:has(.tbl-login)) select:not([multiple]):not([size]) option::checkmark {
+        order: 1;
+        margin-inline-start: auto;
+    }
+}
+
+/* Remove border double-up when Filament wraps a native <select> inside .fi-input-wrp */
+html.fi:not(:has(.tbl-login)) .fi-input-wrp:has(> .fi-input-wrp-content-ctn > select.fi-select-input:not([multiple]):not([size])),
+html.fi:not(:has(.tbl-login)) .fi-input-wrp:has(> select.fi-select-input:not([multiple]):not([size])) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Buttons */
+html.fi:not(:has(.tbl-login)) .fi-btn {
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: background-color 160ms var(--tbl-ease-out), border-color 160ms var(--tbl-ease-out), color 160ms var(--tbl-ease-out), transform 160ms var(--tbl-ease-out);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-btn:not(.fi-outlined).fi-color-primary {
+    background-color: var(--tbl-gold);
+    color: var(--tbl-gold-ink);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-btn:not(.fi-outlined).fi-color-primary:hover:not(:disabled):not(.fi-disabled) {
+    background-color: var(--tbl-gold-hover);
+    color: var(--tbl-gold-ink);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-btn:not(.fi-outlined).fi-color-primary > .fi-icon {
+    color: inherit;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-btn:not(.fi-outlined).fi-color-gray {
+    background-color: var(--tbl-well);
+    border: 1px solid var(--tbl-rule);
+    color: var(--tbl-ink-soft);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-btn:not(.fi-outlined).fi-color-gray:hover:not(:disabled):not(.fi-disabled) {
+    background-color: var(--tbl-hover);
+    border-color: var(--tbl-rule-hover);
+    color: var(--tbl-ink);
+}
+
+html.fi:not(:has(.tbl-login)) .fi-btn:active:not(:disabled):not(.fi-disabled) {
+    transform: scale(0.98);
+}
+
+/* Infolists */
+html.fi:not(:has(.tbl-login)) .fi-in-entry-label {
+    color: var(--tbl-muted);
+    font-size: 0.8125rem;
+}
+
+html.fi:not(:has(.tbl-login)) .fi-in-entry-content {
+    color: var(--tbl-ink);
+}
+
+/* Focus visibility */
+html.fi:not(:has(.tbl-login)) :is(a, button, summary, [tabindex]):focus-visible {
+    outline-color: var(--tbl-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.fi:not(:has(.tbl-login)) * {
+        transition: none !important;
+        animation-duration: 0.01ms !important;
+    }
+
+    html.fi:not(:has(.tbl-login)) :active,
+    html.fi:not(:has(.tbl-login)) a.fi-wi-stats-overview-stat:hover {
+        transform: none !important;
+    }
+}

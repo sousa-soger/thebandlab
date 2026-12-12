@@ -5,8 +5,7 @@ namespace App\Livewire;
 use App\Livewire\Concerns\GuardsPublicSubmissions;
 use App\Models\ContactSubmission;
 use App\Models\Lab;
-use App\Notifications\SubmissionReceived;
-use Illuminate\Support\Facades\Notification;
+use App\Notifications\ContactEnquiry;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -141,14 +140,17 @@ class ContactForm extends Component
             'consent_at' => now(),
         ]);
 
-        Notification::route('mail', config('mail.contact_address'))->notify(
-            new SubmissionReceived('New website enquiry', $submission->subject, url('/admin/contact-submissions')),
-        );
+        $form = match ($this->variant) {
+            'booking' => 'Booking',
+            'festival' => 'SIBOCFest',
+            'gift' => 'Gift',
+            default => 'Contact',
+        };
+        ContactEnquiry::forTeam($submission)->sendTo($submission, $form, 'Team', config('mail.contact_address'));
 
         if ($submission->email) {
-            Notification::route('mail', $submission->email)->notify(
-                new SubmissionReceived('We received your enquiry', 'The Band Lab team will review your message and respond using the contact details you provided.'),
-            );
+            ContactEnquiry::forVisitor($this->variant, $this->needsInvoice)
+                ->sendTo($submission, $form, 'Visitor', $submission->email);
         }
 
         $confirmation = match ($this->variant) {
@@ -157,7 +159,7 @@ class ContactForm extends Component
                 : 'Thank you. Please complete your gift with the DuitNow QR or bank details on this page.',
             'booking' => "Thank you. We've received your booking enquiry and will send a line-up, repertoire and quote proposal within 48 hours.",
             'festival' => "Thank you. We've registered your interest in SIBOCFest 2028 and will contact you first when places open.",
-            default => "Thank you. We've received your message and will reply within two working days.",
+            default => '',
         };
 
         $this->resetExcept('variant');

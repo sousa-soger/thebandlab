@@ -58,7 +58,9 @@ Invalid values fall back to format 1 and write a warning to the application log.
 
 ## Content and forms
 
-Manage concert and gallery content through Editorial Items and upload public images through Site Images in Filament. Public form records are persisted before mail notifications are queued. Configure the queue worker and production mail transport for deployment.
+Manage concert and gallery content through Editorial Items and upload public images through Site Images in Filament. Contact, booking, festival and gift enquiries are saved before sending mail during the request. Applications and in-kind donation offers queue separate team and visitor emails. Gala Planner requests send the visitor one email with the PDF during the request and queue a team alert. Newsletter signup queues a welcome email only for new or reactivated subscriptions.
+
+Visitor confirmations go to the email address supplied on the form. Replies go to `CONTACT_NOTIFICATION_EMAIL`. WhatsApp-only enquiries have no visitor email. Gift emails acknowledge the submitted details or invoice request. The website does not verify bank or DuitNow payments.
 
 The About page links to `/our-partners`, and Support Us links to `/in-kind-donation`.
 
@@ -76,11 +78,29 @@ MAIL_PASSWORD="your-google-app-password"
 MAIL_FROM_ADDRESS=contact@thebandlab.com
 MAIL_FROM_NAME="The Band Lab"
 CONTACT_NOTIFICATION_EMAIL=contact@thebandlab.com
+ADMIN_NOTIFICATION_EMAIL=admin@thebandlab.com
 ```
 
-Remove any existing `MAIL_URL` override. Run `php artisan migrate` to apply the contact form schema update, then `php artisan config:cache` and `php artisan queue:restart`. Run a supervised `php artisan queue:work` process if the queue connection is asynchronous. Submit one contact form using an inbox you control and verify the enquiry notification at `contact@thebandlab.com` and the acknowledgement at the test inbox.
+Remove any existing `MAIL_URL` override. Run `php artisan migrate` to apply the contact form schema update, then `php artisan config:cache` and `php artisan queue:restart`. Run a supervised `php artisan queue:work` process if the queue connection is asynchronous. Submit one contact form using an inbox you control and verify the enquiry notification at `CONTACT_NOTIFICATION_EMAIL` and the acknowledgement at the test inbox.
 
 If app passwords are unavailable, ask the Workspace admin to configure Google’s SMTP relay for the deployment. [Google Workspace SMTP relay](https://knowledge.workspace.google.com/admin/gmail/advanced/route-outgoing-smtp-relay-messages-through-google)
+
+## Submission email status
+
+Deploy the `submission_emails` migration with `php artisan migrate --force` before serving the updated code. Restart queue workers with `php artisan queue:restart`. The team recipient is `CONTACT_NOTIFICATION_EMAIL` for enquiries, applications and planner requests. In-kind donations use `ADMIN_NOTIFICATION_EMAIL`. Newsletter signup sends only the visitor email.
+
+In `/admin/contact-submissions`, `/admin/applications`, `/admin/in-kind-donations` and `/admin/newsletter-subscribers`, check **Email Status** for the applicable team and visitor badges. Use **View** to see the address, last update, message ID or failure reason, and whether Laravel saved a fallback. Refresh the list after the queue runs.
+
+| Badge | Meaning |
+| --- | --- |
+| Sent | The sending transport accepted the message. Use the message ID in your provider's logs to check final delivery. |
+| Queued | Processing is pending, including queue retries. Check the worker if this persists. |
+| Failed | Sending failed. SMTP failures fall back to the mail log after any queue retries. A logged copy still requires manual follow-up. |
+| Logged only | `MAIL_MAILER=log` wrote the message to the log without sending. |
+| Simulated | The in-memory array transport handled the message during testing. |
+| Not tracked | No email record exists, including for submissions made before this migration. |
+
+Search `storage/logs/laravel.log` for `Submission email` and match the form, submission ID and recipient. Status entries omit the message body. Keep logs private because they include recipient addresses and the log transport writes full fallback messages. `MAIL_LOG_CHANNEL` can override the destination for those copies.
 
 ## Verification
 

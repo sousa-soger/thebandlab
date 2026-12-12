@@ -4,9 +4,15 @@ namespace Tests\Feature;
 
 use App\Livewire\ApplicationForm;
 use App\Livewire\ContactForm;
+use App\Livewire\GalaPlannerForm;
 use App\Livewire\InKindDonationForm;
 use App\Livewire\NewsletterForm;
+use App\Models\Application;
+use App\Models\ContactSubmission;
 use App\Models\Lab;
+use App\Notifications\ContactEnquiry;
+use App\Notifications\GalaPlannerSent;
+use App\Notifications\SubmissionReceived;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -78,6 +84,8 @@ class SubmissionFlowsTest extends TestCase
 
         $this->assertDatabaseHas('contact_submissions', ['email' => 'amina@example.test', 'subject' => 'Performance enquiry']);
         $this->assertDatabaseHas('contact_submissions', ['email' => 'band@example.test', 'subject' => 'SIBOCFest 2028 interest']);
+        $this->assertReceipt('amina@example.test', 'We received your booking enquiry', 'Your booking is still pending confirmation.');
+        $this->assertReceipt('band@example.test', 'Your interest in SIBOCFest 2028 is registered', 'when places open');
     }
 
     public function test_application_is_persisted(): void
@@ -96,7 +104,7 @@ class SubmissionFlowsTest extends TestCase
 
         $this->assertDatabaseHas('applications', ['email' => 'jules@example.test']);
         Notification::assertSentOnDemand(
-            \App\Notifications\SubmissionReceived::class,
+            SubmissionReceived::class,
             fn ($notification, $channels, $notifiable) => ($notifiable->routes['mail'] ?? null) === config('mail.contact_address'),
         );
     }
@@ -128,6 +136,24 @@ class SubmissionFlowsTest extends TestCase
             ->assertSee("Thank you. We'll email your invoice within two working days; payment details are on it.");
 
         $this->assertDatabaseHas('contact_submissions', ['email' => 'mei@company.test', 'subject' => 'Gift invoice request']);
+        $this->assertReceipt('alex@example.test', 'We received your gift details', 'This email confirms your submission only.');
+        $this->assertReceipt('mei@company.test', 'We received your invoice request', 'within two working days');
+    }
+
+    private function assertReceipt(string $recipient, string $subject, string $body): void
+    {
+        Notification::assertSentOnDemand(
+            ContactEnquiry::class,
+            function ($notification, $channels, $notifiable) use ($recipient, $subject, $body) {
+                if ($notifiable->routes['mail'] !== $recipient) {
+                    return false;
+                }
+
+                $mail = $notification->toMail($notifiable);
+
+                return $mail->subject === $subject && str_contains(implode(' ', $mail->introLines), $body);
+            },
+        );
     }
 
     public function test_sponsorship_topic_is_preselected_from_query_string(): void
@@ -163,7 +189,7 @@ class SubmissionFlowsTest extends TestCase
 
     public function test_gala_planner_form_emails_pdf_notifies_contact_and_subscribes(): void
     {
-        Livewire::test(\App\Livewire\GalaPlannerForm::class)
+        Livewire::test(GalaPlannerForm::class)
             ->set('name', 'Wei Ming')
             ->set('email', 'weiming@company.test')
             ->set('eventDate', now()->addMonths(2)->toDateString())
@@ -176,9 +202,14 @@ class SubmissionFlowsTest extends TestCase
         $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'weiming@company.test']);
         $this->assertDatabaseHas('contact_submissions', ['email' => 'weiming@company.test', 'subject' => 'Gala Music Planner request']);
 
-        Notification::assertSentOnDemand(\App\Notifications\GalaPlannerSent::class);
+        Notification::assertCount(2);
         Notification::assertSentOnDemand(
-            \App\Notifications\SubmissionReceived::class,
+            GalaPlannerSent::class,
+            fn ($notification, $channels, $notifiable) => $notifiable->routes['mail'] === 'weiming@company.test'
+                && $notification->toMail($notifiable)->attachments[0]['file'] === public_path('assets/v2/gala-music-planner.pdf'),
+        );
+        Notification::assertSentOnDemand(
+            SubmissionReceived::class,
             fn ($notification, $channels, $notifiable) => ($notifiable->routes['mail'] ?? null) === config('mail.contact_address'),
         );
     }
@@ -198,7 +229,7 @@ class SubmissionFlowsTest extends TestCase
             ->call('submit')
             ->assertHasNoErrors();
 
-        $booking = \App\Models\ContactSubmission::query()->where('email', 'priya@corp.test')->firstOrFail();
+        $booking = ContactSubmission::query()->where('email', 'priya@corp.test')->firstOrFail();
         $this->assertStringContainsString('Package: The Orchestra', $booking->message);
 
         Livewire::test(ApplicationForm::class)
@@ -218,7 +249,7 @@ class SubmissionFlowsTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('submitted', true);
 
-        $app = \App\Models\Application::query()->where('email', 'daniel@example.test')->firstOrFail();
+        $app = Application::query()->where('email', 'daniel@example.test')->firstOrFail();
         $this->assertSame('paid_performer', $app->application_type);
         $this->assertSame('https://youtube.com/watch?v=dQw4w9WgXcQ', $app->payload['recording_url']);
         $this->assertSame('Weekends and evenings', $app->payload['availability']);

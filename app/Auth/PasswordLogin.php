@@ -5,7 +5,6 @@ namespace App\Auth;
 use App\Models\User;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
-use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\ValidationException;
